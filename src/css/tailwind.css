@@ -477,8 +477,36 @@ html.checkout-test-preview .checkout-offer-repeat:has(.checkout-offer[hidden]) {
 }
 
 .purchase-notes {
+  display: grid;
+  gap: 0.4rem;
   margin: 0 0 0.85rem;
+  padding: 0.65rem 0.7rem;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.85rem;
   line-height: 1.35;
+}
+
+.purchase-notes__row,
+.purchase-notes--sticky {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.purchase-notes__icon {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.12rem;
+  color: #001464;
+}
+
+.purchase-notes__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .purchase-notes a {
@@ -493,9 +521,78 @@ html.checkout-test-preview .checkout-offer-repeat:has(.checkout-offer[hidden]) {
 
 .purchase-notes--sticky {
   margin: 0.25rem 0 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
   color: #4b5563;
   font-size: 0.72rem;
   line-height: 1.3;
+}
+
+.purchase-notes--sticky .purchase-notes__icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-top: 0.1rem;
+}
+
+.terms-cards {
+  display: grid;
+  gap: 1rem;
+  max-width: 42rem;
+  margin: 0 auto 1.5rem;
+}
+
+.terms-card {
+  padding: 1.25rem 1.2rem 1.3rem;
+  background: #fff;
+  color: #4b5563;
+  border-radius: 1rem;
+  box-shadow: 0 16px 32px rgb(0 20 100 / 0.12);
+}
+
+.terms-card__title {
+  margin: 0 0 0.7rem;
+  color: #001464;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.terms-card p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.terms-card a {
+  color: #001464;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.terms-card--contact {
+  text-align: center;
+}
+
+.terms-card__contact {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 9999px;
+  color: #001464;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .terms-cards {
+    grid-template-columns: 1fr 1fr;
+    max-width: none;
+  }
+
+  .terms-card--contact {
+    grid-column: 1 / -1;
+  }
 }
 
 .checkout-offer__colours {
@@ -664,6 +761,7 @@ body.checkout-enabled .sticky-buy-bar:not([hidden]) {
 
   body.checkout-enabled .checkout-offer--hero .purchase-notes {
     margin-bottom: 0.55rem;
+    padding: 0.55rem 0.6rem;
     font-size: 0.82rem;
     line-height: 1.3;
   }
