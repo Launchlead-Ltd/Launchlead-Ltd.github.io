@@ -1,0 +1,114 @@
+{% if checkout.runtimeFlagUrl %}
+<script>
+  (function () {
+    var flagUrl = {{ checkout.runtimeFlagUrlJson | safe }};
+    var amazonUrl = {{ checkout.amazonUrlJson | safe }};
+    var timeoutMs = 2000;
+
+    function parseHttpsUrl(value) {
+      if (typeof value !== "string" || value.trim() === "") {
+        return null;
+      }
+      try {
+        var parsed = new URL(value.trim());
+        if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+          return null;
+        }
+        return parsed;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function validatePaymentLinkUrl(url, mode) {
+      var parsed = parseHttpsUrl(url);
+      if (!parsed || parsed.hostname !== "buy.stripe.com") {
+        return null;
+      }
+      var path = parsed.pathname || "";
+      if (path === "/" || path === "") {
+        return null;
+      }
+      var isTestLink = path.indexOf("/test_") === 0 && path.length > 6;
+      if (mode === "test") {
+        return isTestLink ? parsed.toString() : null;
+      }
+      if (mode === "live") {
+        return path.indexOf("/test_") === 0 ? null : parsed.toString();
+      }
+      return null;
+    }
+
+    function parseRuntimeFlag(payload) {
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        return null;
+      }
+      if (payload.enabled === false) {
+        return { enabled: false, url: amazonUrl, showTestBanner: false };
+      }
+      if (payload.enabled !== true) {
+        return null;
+      }
+      var mode = payload.mode == null || payload.mode === "" ? "test" : payload.mode;
+      if (mode !== "test" && mode !== "live") {
+        return null;
+      }
+      var paymentLinkUrl = validatePaymentLinkUrl(payload.paymentLinkUrl, mode);
+      if (!paymentLinkUrl) {
+        return null;
+      }
+      return {
+        enabled: true,
+        url: paymentLinkUrl,
+        showTestBanner: mode === "test",
+      };
+    }
+
+    function applyCheckout(state) {
+      var links = document.querySelectorAll("[data-checkout-link]");
+      for (var i = 0; i < links.length; i++) {
+        links[i].setAttribute("href", state.url);
+      }
+      var banner = document.getElementById("stripeTestBanner");
+      if (banner) {
+        banner.hidden = !state.showTestBanner;
+      }
+      if (state.showTestBanner) {
+        document.body.classList.add("has-stripe-test-banner");
+      } else {
+        document.body.classList.remove("has-stripe-test-banner");
+      }
+    }
+
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (controller) {
+        controller.abort();
+      }
+    }, timeoutMs);
+
+    fetch(flagUrl, {
+      cache: "no-store",
+      signal: controller ? controller.signal : undefined,
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("flag fetch failed");
+        }
+        return response.json();
+      })
+      .then(function (payload) {
+        var state = parseRuntimeFlag(payload);
+        if (state) {
+          applyCheckout(state);
+        }
+      })
+      .catch(function () {
+        /* Keep the build-time default if the flag is missing, slow, or invalid. */
+      })
+      .then(function () {
+        clearTimeout(timer);
+      });
+  })();
+</script>
+{% endif %}

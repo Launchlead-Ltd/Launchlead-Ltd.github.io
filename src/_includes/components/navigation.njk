@@ -67,10 +67,11 @@
         {% endfor %}
       </ul>
 
-      <a id="navAction" href="https://www.amazon.co.uk/dp/B0B5S2DHV3?th=1" class="gradient float-right mx-auto lg:mx-0 hover:underline font-bold rounded-full mt-4 lg:mt-0 py-4 px-8 shadow transform transition hover:scale-105 duration-300 ease-in-out text-white">
+      <a id="navAction" data-checkout-link href="{{ checkout.url }}" class="gradient float-right mx-auto lg:mx-0 hover:underline font-bold rounded-full mt-4 lg:mt-0 py-4 px-8 shadow transform transition hover:scale-105 duration-300 ease-in-out text-white">
         Buy now
       </a>
     </div>
   </div>
+  {% include "./stripe-test-banner.njk" %}
 
 </nav>
