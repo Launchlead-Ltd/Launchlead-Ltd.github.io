@@ -630,3 +630,52 @@ describe("SEO, share assets, and checkout structured data", () => {
         assert.equal(product.description.includes("patented"), false);
     });
 });
+
+describe("thank-you page", () => {
+    const THANK_YOU_COPY =
+        "Thanks for your order! We'll dispatch within 1–2 working days by Royal Mail Tracked 48 and email you when it's posted. Questions: support@launchlead.uk";
+
+    function visibleText(html) {
+        return html
+            .replace(/<script[\s\S]*?<\/script>/gi, " ")
+            .replace(/<style[\s\S]*?<\/style>/gi, " ")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&amp;/g, "&")
+            .replace(/&#39;/g, "'")
+            .replace(/&apos;/g, "'")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    it("builds /thank-you/ with the order copy, mailto, home link, and noindex", () => {
+        const result = runBuildProd();
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+
+        const thankYouPath = path.join(SITE, "thank-you", "index.html");
+        assert.equal(fs.existsSync(thankYouPath), true);
+        const html = fs.readFileSync(thankYouPath, "utf8");
+
+        assert.match(html, /rel="canonical" href="https:\/\/www\.launchlead\.uk\/thank-you\/"/);
+        assert.match(html, /<meta name="robots" content="noindex"/);
+        assert.match(html, /href="mailto:support@launchlead\.uk"/);
+        assert.match(html, /href="\/"/);
+        assert.match(html, /Back to the home page/);
+        assert.equal(visibleText(html).includes(THANK_YOU_COPY), true);
+        assert.equal(html.includes("application/ld+json"), false);
+        assert.equal(html.includes("googletagmanager"), false);
+        assert.equal(html.includes("google-analytics"), false);
+        assert.match(html, /id="header"/);
+        assert.match(html, /<footer>/);
+
+        const sitemap = fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8");
+        assert.equal(sitemap.includes("https://www.launchlead.uk/thank-you/"), false);
+        assert.equal(sitemap.includes("https://www.launchlead.uk/"), true);
+        assert.equal(sitemap.includes("https://www.launchlead.uk/about/"), true);
+        assert.equal(sitemap.includes("https://www.launchlead.uk/unleash/"), true);
+
+        const home = readHomeHtml();
+        assert.equal(home.includes('name="robots" content="noindex"'), false);
+        assert.equal(resolveCheckout({}).enabled, false);
+        assertAmazonOnly(home);
+    });
+});
