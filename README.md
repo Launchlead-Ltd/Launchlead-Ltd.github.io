@@ -72,6 +72,21 @@ Confirm every **Buy now** button opens the Blue / Dark Brown picker, each colour
 
 To preview the default Amazon checkout, run `npm run tw` with those variables unset.
 
+### Sandbox testing on the live site
+
+Checkout stays off for normal visitors. To click through the Sandbox Blue / Dark Brown flow on a phone or desktop without turning checkout on for everyone, open:
+
+`https://www.launchlead.uk/?checkout=test`
+
+That query parameter is test-only:
+
+- It enables the Test Mode banner and the Blue / Dark Brown colour picker.
+- It uses only the built-in Sandbox Payment Links.
+- `?checkout=live`, `?checkout=true`, and any other value are ignored.
+- Query parameters never turn on live checkout and never override Payment Link URLs.
+
+Internal links keep `?checkout=test` while you move between pages.
+
 ### Enable later with GitHub Actions repository variables
 
 Production deploys from `.github/workflows/gh-pages.yml` and leaves checkout **off** unless you set repository variables. Do not hard-code `STRIPE_CHECKOUT_ENABLED=true` in the workflow.

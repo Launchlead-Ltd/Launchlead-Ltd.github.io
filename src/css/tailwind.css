@@ -33,6 +33,10 @@ iframe:focus {
   padding: 0.5rem 1rem;
 }
 
+.stripe-test-banner[hidden] {
+  display: none !important;
+}
+
 .has-stripe-test-banner .pt-24 {
   padding-top: 8rem;
 }

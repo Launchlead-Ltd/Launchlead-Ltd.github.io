@@ -8,6 +8,8 @@
     var testBadge = document.getElementById("stripeCheckoutTestBadge");
     var lastTrigger = null;
     var selectedColour = "blue";
+    var previewLocked = false;
+    var previewApi = window.LaunchLeadCheckoutPreview;
 
     if (!root || !dialog) {
       return;
@@ -154,12 +156,43 @@
       }
     });
 
+    function applySandboxPreview() {
+      if (!previewApi || typeof previewApi.sandboxPreviewState !== "function") {
+        return false;
+      }
+      var state = previewApi.sandboxPreviewState();
+      if (!state) {
+        return false;
+      }
+      previewLocked = true;
+      applyCheckout(state);
+      if (typeof previewApi.persistPreviewQuery === "function") {
+        previewApi.persistPreviewQuery(document, window.location);
+      }
+      return true;
+    }
+
     window.LaunchLeadCheckout = {
-      applyCheckout: applyCheckout,
+      applyCheckout: function (state) {
+        if (previewLocked) {
+          return;
+        }
+        applyCheckout(state);
+      },
       getConfig: function () { return config; },
+      isPreviewLocked: function () { return previewLocked; },
     };
 
-    if (config.enabled) {
+    if (
+      previewApi &&
+      typeof previewApi.isCheckoutTestPreview === "function" &&
+      previewApi.isCheckoutTestPreview(window.location.search) &&
+      applySandboxPreview()
+    ) {
+      if (window.location.hash === "#stripe-checkout") {
+        openCheckout();
+      }
+    } else if (config.enabled) {
       applyCheckout({
         enabled: true,
         mode: config.mode,
