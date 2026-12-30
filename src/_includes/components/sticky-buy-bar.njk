@@ -11,6 +11,8 @@
       <span class="sticky-buy-bar__amount">£14.99</span>
       <s class="sticky-buy-bar__rrp"><span class="visually-hidden">Regular price </span>£19.99</s>
     </p>
+    {% set postageVariant = "sticky" %}
+    {% include "components/postage-summary.njk" %}
     {% set purchaseNotesVariant = "sticky" %}
     {% include "components/purchase-notes.njk" %}
   </div>

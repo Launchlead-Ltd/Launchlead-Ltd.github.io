@@ -122,8 +122,12 @@ function assertOfferVisible(html, mode) {
     assert.match(home, /£14\.99/);
     assert.match(home, /£19\.99/);
     assert.match(home, /Launch sale/);
-    assert.match(home, /\+ £3\.95 UK Tracked 48 delivery\. Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48\. UK delivery only\./);
+    assert.match(home, /\+ £3\.95 P&amp;P \(UK Tracked 48\)/);
+    assert.match(home, /Total £18\.94 delivered/);
+    assert.match(home, /Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48\. UK delivery only\./);
     assert.equal((home.match(/checkout-offer__dispatch/g) || []).length, 2);
+    assert.equal((home.match(/postage-summary__pp/g) || []).length >= 3, true);
+    assert.equal((home.match(/Total £18\.94 delivered/g) || []).length >= 5, true);
     assert.equal(home.includes("checkout-offer__uk-only"), false);
     assert.match(home, /almost black/);
     assert.match(home, /data-checkout-direct-buy/);
@@ -170,8 +174,10 @@ function assertColourCheckout(html, mode) {
     assert.match(html, /Dark Brown/);
     assert.match(html, /£14\.99/);
     assert.match(html, /£19\.99/);
-    assert.match(html, /£3\.95 UK Tracked 48 postage/);
+    assert.match(html, /\+ £3\.95 P&amp;P \(UK Tracked 48\)/);
+    assert.match(html, /Total £18\.94 delivered/);
     assert.match(html, /UK delivery only/);
+    assert.match(html, /qty 1–10/);
     assert.match(html, /Or buy on/);
     assert.match(html, /Amazon UK/);
     assert.match(html, /href="#stripe-checkout"/);
@@ -691,8 +697,10 @@ describe("returns information and terms page", () => {
         assert.match(home, /1\.2 m lead\. Ball not included\. 14-day returns\./);
         assert.match(home, /cancelled or returned within 14 days of delivery/);
         assert.match(home, /href="\/terms\/"/);
-        assert.match(home, /\+ £3\.95 UK Tracked 48 delivery\. Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48\. UK delivery only\./);
-        assert.equal(home.includes("£18.94"), false);
+        assert.match(home, /\+ £3\.95 P&amp;P \(UK Tracked 48\)/);
+        assert.match(home, /Total £18\.94 delivered/);
+        assert.match(home, /Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48\. UK delivery only\./);
+        assert.equal(home.includes("£18.94"), true);
         assert.match(home, /href="\/terms"/);
         assert.equal(resolveCheckout({}).enabled, false);
         assertAmazonOnly(home);
