@@ -1,0 +1,21 @@
+{
+  "name": "LaunchLead",
+  "short_name": "LaunchLead",
+  "description": "A 1.2 m long nylon dog lead that doubles as a tennis-ball thrower for dogs up to 30kg. Throws up to 50 meters and eases shoulder strain while you walk.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#001464",
+  "theme_color": "#001464",
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

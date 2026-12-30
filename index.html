@@ -8,33 +8,58 @@
     <link rel="canonical" href="https://www.launchlead.uk/" />
     <meta name="theme-color" content="#001464" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LaunchLead" />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:title" content="Dog Lead That Doubles as a Ball Thrower | LaunchLead" />
     <meta property="og:description" content="A 1.2 m long nylon dog lead that doubles as a tennis-ball thrower for dogs up to 30kg. Throws up to 50 meters and eases shoulder strain while you walk." />
     <meta property="og:url" content="https://www.launchlead.uk/" />
-    <meta property="og:image" content="https://www.launchlead.uk/img/hero-banner-product.png" />
+    <meta property="og:image" content="https://www.launchlead.uk/img/og-share.jpg" />
     <meta property="og:image:alt" content="Blue nylon LaunchLead dog lead in a loop, with a silver clip and a blue tennis ball in the cradle" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="530" />
-    <meta property="og:image:height" content="424" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Dog Lead That Doubles as a Ball Thrower | LaunchLead" />
     <meta name="twitter:description" content="A 1.2 m long nylon dog lead that doubles as a tennis-ball thrower for dogs up to 30kg. Throws up to 50 meters and eases shoulder strain while you walk." />
-    <meta name="twitter:image" content="https://www.launchlead.uk/img/hero-banner-product.png" />
+    <meta name="twitter:image" content="https://www.launchlead.uk/img/og-share.jpg" />
     <meta name="twitter:image:alt" content="Blue nylon LaunchLead dog lead in a loop, with a silver clip and a blue tennis ball in the cradle" />
+    
+    <link rel="preload" as="image" type="image/avif" href="/img/hero-banner-product-400w.avif" imagesrcset="/img/hero-banner-product-320w.avif 320w, /img/hero-banner-product-400w.avif 400w, /img/hero-banner-product-530w.avif 530w" imagesizes="(min-width: 1024px) 530px, calc(100vw - 8rem)" fetchpriority="high" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"LaunchLead","image":["https://www.launchlead.uk/img/og-share.jpg","https://www.launchlead.uk/img/hero-banner-product.png"],"brand":{"@type":"Brand","name":"LaunchLead"},"description":"A 1.2 m long nylon dog lead that doubles as a tennis-ball thrower for dogs up to 30kg. Throws up to 50 meters and eases shoulder strain while you walk."}</script>
+    
     <link rel="stylesheet" type="text/css" href="/css/style.css"/>
     <style>
       .gradient {
         background: linear-gradient(90deg, #ff5a0b 0%, #ffad00 100%);
+        color: #001464;
       }
     </style>
+    <script>
+      (function () {
+        try {
+          var value = new URLSearchParams(window.location.search).get("checkout");
+          if (typeof value === "string" && value.trim().toLowerCase() === "test") {
+            document.documentElement.classList.add("checkout-test-preview");
+          }
+        } catch (err) {}
+      })();
+    </script>
   </head>
 
   <body class="leading-normal tracking-normal text-white text-opacity-80 h-14 bg-gradient-to-r to-launchlead-gradient-to from-launchlead-gradient-from" style="font-family: sans-serif;">
+    <script>
+      (function () {
+        if (!document.documentElement.classList.contains("checkout-test-preview")) {
+          return;
+        }
+        document.body.classList.add("checkout-enabled", "has-stripe-test-banner");
+      })();
+    </script>
     <a class="skip-link" href="#content">Skip to content</a>
-    <nav id="header" class="fixed w-full z-30 top-0">
+    <nav id="header" class="fixed w-full z-30 top-0" aria-label="Primary">
   <div class="w-full container mx-auto flex flex-wrap items-center justify-between mt-0 p-3" style="max-width: 87rem;">
     <div class="pl-4 flex items-center">
       <a href="/" class="toggleColour no-underline hover:no-underline" aria-label="LaunchLead">
@@ -174,7 +199,7 @@
 
   <!--Right Col-->
   <div class="hero-media lg:w-2/4 ">
-    <picture><source type="image/avif" srcset="/img/hero-banner-product-530w.avif" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"><source type="image/webp" srcset="/img/hero-banner-product-530w.webp" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"><img src="/img/hero-banner-product-530w.png" alt="Blue nylon LaunchLead dog lead in a loop, with a silver clip and a blue tennis ball in the cradle" loading="eager" decoding="async" class="hero-product-image lg:mt-20 mx-auto text-center" fetchpriority="high" width="530" height="424"></picture>
+    <picture><source type="image/avif" srcset="/img/hero-banner-product-320w.avif 320w, /img/hero-banner-product-400w.avif 400w, /img/hero-banner-product-530w.avif 530w" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"><source type="image/webp" srcset="/img/hero-banner-product-320w.webp 320w, /img/hero-banner-product-400w.webp 400w, /img/hero-banner-product-530w.webp 530w" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"><img src="/img/hero-banner-product-320w.png" alt="Blue nylon LaunchLead dog lead in a loop, with a silver clip and a blue tennis ball in the cradle" loading="eager" decoding="async" class="hero-product-image lg:mt-20 mx-auto text-center" fetchpriority="high" width="530" height="424" srcset="/img/hero-banner-product-320w.png 320w, /img/hero-banner-product-400w.png 400w, /img/hero-banner-product-530w.png 530w" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"></picture>
     
     
     
@@ -296,7 +321,7 @@
         <div class="w-full md:h-64 mx-auto">
           <div class="video-facade" style="aspect-ratio: 16 / 9; width: 100%;">
             <button type="button" class="video-facade__button" data-youtube-id="XcwZN0Dg1bI" aria-label="Play video: See it in action">
-              <picture><source type="image/avif" srcset="/img/see-it-in-action-640w.avif 640w, /img/see-it-in-action-960w.avif 960w" sizes="(min-width: 768px) 36rem, calc(100vw - 3rem)"><source type="image/webp" srcset="/img/see-it-in-action-640w.webp 640w, /img/see-it-in-action-960w.webp 960w" sizes="(min-width: 768px) 36rem, calc(100vw - 3rem)"><img src="/img/see-it-in-action-640w.jpeg" alt="" loading="lazy" decoding="async" class="video-facade__poster" width="960" height="540" srcset="/img/see-it-in-action-640w.jpeg 640w, /img/see-it-in-action-960w.jpeg 960w" sizes="(min-width: 768px) 36rem, calc(100vw - 3rem)"></picture>
+              <picture><source type="image/avif" srcset="/img/see-it-in-action-400w.avif 400w, /img/see-it-in-action-640w.avif 640w, /img/see-it-in-action-960w.avif 960w" sizes="(min-width: 768px) 36rem, calc(100vw - 3rem)"><source type="image/webp" srcset="/img/see-it-in-action-400w.webp 400w, /img/see-it-in-action-640w.webp 640w, /img/see-it-in-action-960w.webp 960w" sizes="(min-width: 768px) 36rem, calc(100vw - 3rem)"><img src="/img/see-it-in-action-400w.jpeg" alt="" loading="lazy" decoding="async" class="video-facade__poster" width="960" height="540" srcset="/img/see-it-in-action-400w.jpeg 400w, /img/see-it-in-action-640w.jpeg 640w, /img/see-it-in-action-960w.jpeg 960w" sizes="(min-width: 768px) 36rem, calc(100vw - 3rem)"></picture>
               <span class="video-facade__play" aria-hidden="true"></span>
             </button>
           </div>
@@ -439,7 +464,9 @@
 
 </section>
       </main>
-       <!-- Change the colour #ffffff to match the previous section colour -->
+     <!--Footer-->
+<footer>
+  <!-- Change the colour #ffffff to match the previous section colour -->
   <svg class="wave-top" aria-hidden="true" focusable="false" viewBox="0 0 1439 147" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
     <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
       <g transform="translate(-1.000000, -14.000000)" fill-rule="nonzero">
@@ -479,8 +506,7 @@
     </a>
   </section>
 
-<!--Footer-->
-<footer class="bg-white">
+  <div class="bg-white">
   <div class="container mx-auto px-8 lg:pl-32">
     <div class="w-full flex flex-col md:flex-row py-6">
       <div class="flex-1 mb-6 text-black">
@@ -536,23 +562,25 @@
       </div>
     </div>
   </div>
+  </div>
 </footer>
 
     <div
   id="sticky-buy-bar"
   class="sticky-buy-bar"
   data-checkout-offer
+  role="region"
+  aria-label="Buy LaunchLead"
   hidden
 >
   <p class="sticky-buy-bar__price">
     <span class="sticky-buy-bar__amount">£14.99</span>
-    <s class="sticky-buy-bar__rrp">£19.99</s>
+    <s class="sticky-buy-bar__rrp"><span class="visually-hidden">Regular price </span>£19.99</s>
   </p>
   <button
     type="button"
     class="sticky-buy-bar__buy gradient"
     data-sticky-buy
-    aria-label="Buy LaunchLead for £14.99"
   >
     Buy now
   </button>
@@ -768,6 +796,27 @@
         return false;
       }
 
+    </script>
+    <script>
+      (function () {
+        if (!document.documentElement.classList.contains("checkout-test-preview")) {
+          return;
+        }
+        var banner = document.getElementById("stripeTestBanner");
+        if (banner) {
+          banner.hidden = false;
+        }
+        var offers = document.querySelectorAll("[data-checkout-offer]");
+        for (var i = 0; i < offers.length; i++) {
+          if (offers[i].id !== "sticky-buy-bar") {
+            offers[i].hidden = false;
+          }
+        }
+        var root = document.getElementById("stripe-checkout");
+        if (root) {
+          root.hidden = false;
+        }
+      })();
     </script>
     <script src="/js/checkout-preview.js"></script>
     
