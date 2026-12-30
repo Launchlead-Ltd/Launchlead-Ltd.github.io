@@ -23,6 +23,24 @@ iframe:focus {
   }
 }
 
+.stripe-test-banner {
+  width: 100%;
+  background: #fff4d6;
+  color: #001464;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+}
+
+.has-stripe-test-banner .pt-24 {
+  padding-top: 8rem;
+}
+
+.has-stripe-test-banner .mt-12 {
+  margin-top: 5rem;
+}
+
 .skip-link {
   position: absolute;
   width: 1px;

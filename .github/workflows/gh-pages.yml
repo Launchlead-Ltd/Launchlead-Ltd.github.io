@@ -20,7 +20,15 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - run: npm test
       - run: npm run build:prod
+        env:
+          # Production stays OFF unless these GitHub Actions repository
+          # variables are set. Do not hard-code STRIPE_CHECKOUT_ENABLED=true.
+          STRIPE_CHECKOUT_ENABLED: ${{ vars.STRIPE_CHECKOUT_ENABLED }}
+          STRIPE_CHECKOUT_MODE: ${{ vars.STRIPE_CHECKOUT_MODE }}
+          STRIPE_PAYMENT_LINK_URL: ${{ vars.STRIPE_PAYMENT_LINK_URL }}
+          STRIPE_FLAG_URL: ${{ vars.STRIPE_FLAG_URL }}
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         if: "${{ github.ref == 'refs/heads/main' }}"

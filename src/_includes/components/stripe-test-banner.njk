@@ -1,0 +1,10 @@
+{% if checkout.showTestBanner or checkout.runtimeFlagUrl %}
+<div
+  id="stripeTestBanner"
+  role="status"
+  class="stripe-test-banner"
+  {% if not checkout.showTestBanner %}hidden{% endif %}
+>
+  Test mode: Stripe checkout is using a test Payment Link. No live payment is taken.
+</div>
+{% endif %}
