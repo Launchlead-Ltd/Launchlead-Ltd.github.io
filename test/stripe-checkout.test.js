@@ -69,6 +69,35 @@ function readHomeHtml() {
     return fs.readFileSync(path.join(SITE, "index.html"), "utf8");
 }
 
+function collectSiteFiles(dir) {
+    const files = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            files.push(...collectSiteFiles(full));
+        } else {
+            files.push(full);
+        }
+    }
+    return files;
+}
+
+function assertBuiltSiteHasNoPatentedClaim() {
+    const textExt = new Set([".html", ".htm", ".xml", ".txt", ".json", ".js", ".css", ".svg"]);
+    for (const file of collectSiteFiles(SITE)) {
+        if (!textExt.has(path.extname(file).toLowerCase())) {
+            continue;
+        }
+        const text = fs.readFileSync(file, "utf8");
+        const withoutPending = text.replace(/patent pending/gi, "");
+        assert.equal(
+            /patented/i.test(withoutPending),
+            false,
+            `${path.relative(SITE, file)} contains a patented claim`
+        );
+    }
+}
+
 function tagForId(html, id) {
     const match = html.match(new RegExp(`<[^>]*\\sid="${id}"[^>]*>`));
     assert.ok(match, `expected element #${id}`);
@@ -93,8 +122,7 @@ function assertOfferVisible(html, mode) {
     assert.match(home, /£14\.99/);
     assert.match(home, /£19\.99/);
     assert.match(home, /Launch sale/);
-    assert.match(home, /\+ £3\.95 UK Tracked 48 delivery \(2–3 working days\)/);
-    assert.match(home, /Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48\. UK delivery only\./);
+    assert.match(home, /\+ £3\.95 UK Tracked 48 delivery\. Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48\. UK delivery only\./);
     assert.equal((home.match(/checkout-offer__dispatch/g) || []).length, 2);
     assert.equal(home.includes("checkout-offer__uk-only"), false);
     assert.match(home, /almost black/);
@@ -530,5 +558,19 @@ describe("production build", () => {
         const html = readSiteHtml();
         assertColourCheckout(html, "test");
         assert.equal(fs.existsSync(path.join(SITE, "css", "style.css")), true);
+    });
+
+    it("built site contains no patented claim", () => {
+        const result = runBuildProd();
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        assertBuiltSiteHasNoPatentedClaim();
+        const about = fs.readFileSync(path.join(SITE, "about", "index.html"), "utf8");
+        assert.match(about, /patent pending nylon dog leads/);
+        assert.match(
+            about,
+            /A family run business that started during the pandemic, LaunchLead Ltd is a UK based company selling our nylon dog leads with a patent pending design\./
+        );
+        const home = readHomeHtml();
+        assert.match(home, /Our patent pending design allows for the ball to be thrown up to 50 meters/);
     });
 });
