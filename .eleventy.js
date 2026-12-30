@@ -29,6 +29,7 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy({
         "src/img/hero-banner-product.png": "img/hero-banner-product.png",
     });
+    eleventyConfig.addPassthroughCopy({ "src/js": "js" });
 
     eleventyConfig.addNunjucksAsyncShortcode("image", async function (options) {
         if (!options || !options.src || options.alt === undefined) {

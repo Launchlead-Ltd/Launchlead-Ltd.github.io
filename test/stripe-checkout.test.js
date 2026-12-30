@@ -11,7 +11,11 @@ const {
     resolveCheckout,
     parseRuntimeFlag,
     validatePaymentLinkUrl,
+    resolveCheckoutQuery,
+    isCheckoutTestPreview,
+    sandboxPreviewLinks,
 } = require("../lib/stripe-checkout");
+const checkoutPreview = require("../src/js/checkout-preview");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = path.join(ROOT, "_site");
@@ -63,15 +67,21 @@ function readSiteHtml() {
 
 function assertAmazonOnly(html) {
     assert.match(html, /https:\/\/www\.amazon\.co\.uk\/dp\/B0B5S2DHV3\?th=1/);
-    assert.equal(html.includes("buy.stripe.com"), false);
+    assert.equal(html.includes(PAYMENT_LINKS.live.blue), false);
+    assert.equal(html.includes(PAYMENT_LINKS.live.dark_brown), false);
     assert.equal(html.includes("js.stripe.com"), false);
-    assert.equal(html.includes("stripeTestBanner"), false);
-    assert.equal(html.includes("stripe-checkout"), false);
-    assert.equal(html.includes("Choose your LaunchLead"), false);
-    assert.equal(html.includes("Dark Brown"), false);
     assert.equal(html.includes("STRIPE_FLAG_URL"), false);
-    assert.equal((html.match(/data-checkout-link/g) || []).length >= 3, true);
+    assert.equal((html.match(/data-checkout-buy data-checkout-link/g) || []).length >= 3, true);
+    assert.equal((html.match(/data-checkout-buy data-checkout-open/g) || []).length, 0);
+    assert.equal(html.includes('data-checkout-open href="#stripe-checkout"'), false);
     assert.match(html, /id="navAction"/);
+    assert.match(html, /id="stripe-checkout"/);
+    assert.match(html, /id="stripe-checkout"[\s\S]*hidden/);
+    assert.match(html, /id="stripeTestBanner"/);
+    assert.match(html, /id="stripeTestBanner"[\s\S]*hidden/);
+    assert.match(html, /\/js\/checkout-preview\.js/);
+    assert.equal(html.includes(PAYMENT_LINKS.test.blue), true);
+    assert.equal(html.includes(PAYMENT_LINKS.test.dark_brown), true);
 }
 
 function assertColourCheckout(html, mode) {
@@ -96,8 +106,10 @@ function assertColourCheckout(html, mode) {
         assert.equal(html.includes(PAYMENT_LINKS.live.blue), false);
         assert.equal(html.includes(PAYMENT_LINKS.live.dark_brown), false);
     } else {
-        assert.equal(html.includes("buy.stripe.com/test_"), false);
-        assert.equal(html.includes('id="stripeTestBanner"'), false);
+        assert.match(html, /id="stripeTestBanner"/);
+        assert.match(html, /id="stripeTestBanner"[\s\S]*hidden/);
+        assert.equal(html.includes(PAYMENT_LINKS.live.blue), true);
+        assert.equal(html.includes(PAYMENT_LINKS.live.dark_brown), true);
     }
 }
 
@@ -209,6 +221,63 @@ describe("build-time checkout resolution", () => {
     });
 });
 
+describe("safe ?checkout=test query preview", () => {
+    it("enables sandbox mode with the built-in Sandbox Blue and Dark Brown URLs", () => {
+        const result = resolveCheckoutQuery("?checkout=test");
+        assert.equal(result.active, true);
+        assert.equal(result.enabled, true);
+        assert.equal(result.mode, "test");
+        assert.equal(result.showTestBanner, true);
+        assert.equal(result.links.blue, PAYMENT_LINKS.test.blue);
+        assert.equal(result.links.dark_brown, PAYMENT_LINKS.test.dark_brown);
+        assert.equal(result.links.blue, "https://buy.stripe.com/test_dRm7sN3wReM4d2O4alfMA00");
+        assert.equal(result.links.dark_brown, "https://buy.stripe.com/test_6oUcN75EZ0VefaWayJfMA01");
+        assert.deepEqual(sandboxPreviewLinks(), {
+            blue: PAYMENT_LINKS.test.blue,
+            dark_brown: PAYMENT_LINKS.test.dark_brown,
+        });
+        assert.equal(isCheckoutTestPreview("checkout=TEST"), true);
+        assert.equal(checkoutPreview.isCheckoutTestPreview("?checkout=test"), true);
+        assert.deepEqual(checkoutPreview.sandboxPreviewState().links, sandboxPreviewLinks());
+
+        const anchors = [
+            { href: "/about", getAttribute() { return this.href; }, setAttribute(_name, value) { this.href = value; } },
+            { href: "https://www.amazon.co.uk/dp/B0B5S2DHV3?th=1", getAttribute() { return this.href; }, setAttribute(_name, value) { this.href = value; } },
+        ];
+        checkoutPreview.persistPreviewQuery(
+            { querySelectorAll() { return anchors; } },
+            { search: "?checkout=test", href: "https://www.launchlead.uk/", origin: "https://www.launchlead.uk" }
+        );
+        assert.equal(anchors[0].href, "/about?checkout=test");
+        assert.equal(anchors[1].href, "https://www.amazon.co.uk/dp/B0B5S2DHV3?th=1");
+    });
+
+    it("ignores ?checkout=live and ?checkout=true so checkout stays OFF", () => {
+        for (const search of ["?checkout=live", "?checkout=true", "?checkout=1", "?checkout=sandbox", "?checkout="]) {
+            const result = resolveCheckoutQuery(search);
+            assert.equal(result.active, false, search);
+            assert.equal(result.enabled, false, search);
+            assert.equal(result.mode, "off", search);
+            assert.equal(result.showTestBanner, false, search);
+            assert.equal(checkoutPreview.isCheckoutTestPreview(search), false, search);
+        }
+        assert.equal(resolveCheckoutQuery("?checkout=live").links.blue, "");
+        assert.equal(checkoutPreview.sandboxPreviewState().mode, "test");
+        assert.equal(checkoutPreview.isSandboxPaymentLink(PAYMENT_LINKS.live.blue), false);
+    });
+
+    it("keeps the default page with no query param OFF", () => {
+        const result = resolveCheckoutQuery("");
+        assert.equal(result.active, false);
+        assert.equal(result.enabled, false);
+        assert.equal(result.mode, "off");
+        assert.equal(isCheckoutTestPreview(""), false);
+        assert.equal(checkoutPreview.isCheckoutTestPreview(""), false);
+        assert.equal(resolveCheckout({}).enabled, false);
+        assert.equal(resolveCheckout({}).url, AMAZON_UK_URL);
+    });
+});
+
 describe("runtime flag JSON validation", () => {
     it("accepts { enabled: true, mode: 'test' } and uses built-in test links", () => {
         const result = parseRuntimeFlag({
@@ -291,13 +360,20 @@ describe("Eleventy HTML output", () => {
         fs.rmSync(SITE, { recursive: true, force: true });
     });
 
-    it("emits Amazon URLs and no Stripe markup when checkout is OFF", () => {
+    it("emits Amazon URLs and hidden Sandbox preview markup when checkout is OFF", () => {
         const result = runEleventy();
         assert.equal(result.status, 0, result.stderr || result.stdout);
         const html = readSiteHtml();
         assertAmazonOnly(html);
         assert.equal(html.includes("fetch("), false);
         assert.equal(html.includes(FLAG_URL), false);
+        assert.equal(fs.existsSync(path.join(SITE, "js", "checkout-preview.js")), true);
+        const previewJs = fs.readFileSync(path.join(SITE, "js", "checkout-preview.js"), "utf8");
+        assert.equal(previewJs.includes(PAYMENT_LINKS.test.blue), true);
+        assert.equal(previewJs.includes(PAYMENT_LINKS.test.dark_brown), true);
+        assert.equal(previewJs.includes(PAYMENT_LINKS.live.blue), false);
+        assert.equal(previewJs.includes(PAYMENT_LINKS.live.dark_brown), false);
+        assert.match(html, /isCheckoutTestPreview/);
     });
 
     it("emits the colour picker and built-in test Payment Links when enabled", () => {

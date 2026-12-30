@@ -11,6 +11,8 @@ module.exports = function () {
         runtimeFlagUrlJson: JSON.stringify(checkout.runtimeFlagUrl || ""),
         amazonUrlJson: JSON.stringify(checkout.amazonUrl),
         clientConfigJson: JSON.stringify(clientConfig),
-        showCheckoutUi: Boolean(checkout.enabled || checkout.runtimeFlagUrl),
+        // Hidden checkout UI stays in the default-OFF HTML so ?checkout=test
+        // can open the Sandbox colour picker without a rebuild.
+        showCheckoutUi: true,
     };
 };
