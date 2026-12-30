@@ -706,9 +706,13 @@ describe("returns information and terms page", () => {
         assert.match(terms, /within 14 days of delivery/);
         assert.match(terms, /mailto:support@launchlead\.uk/);
         assert.match(terms, /unused and in its original condition/);
-        assert.match(terms, /Contact us to arrange your return/);
+        assert.match(terms, /with your order details first/);
+        assert.match(terms, /you are responsible for the cost of returning the item/);
+        assert.equal(terms.includes("Contact us to arrange your return"), false);
         assert.match(terms, /30-day short-term right to reject/);
         assert.match(terms, /Consumer Rights Act/);
+        assert.match(terms, /does not apply to faulty goods/);
+        assert.match(terms, /We cover the cost of returning a faulty item/);
         assert.match(terms, /Amazon's returns policy/);
         assert.match(terms, /tennis ball is not included/);
         assert.match(terms, /1\.2 m/);
@@ -718,7 +722,6 @@ describe("returns information and terms page", () => {
         assert.match(terms, /Amazon orders/);
         assert.match(terms, />Contact</);
         assert.match(home, /purchase-notes__row/);
-        assert.equal(/return postage|you pay|customer pays|we pay/i.test(terms), false);
         assert.equal(terms.includes("patented"), false);
 
         const sitemap = fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8");
