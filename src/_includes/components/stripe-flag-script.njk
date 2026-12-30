@@ -2,8 +2,8 @@
 <script>
   (function () {
     var flagUrl = {{ checkout.runtimeFlagUrlJson | safe }};
-    var amazonUrl = {{ checkout.amazonUrlJson | safe }};
     var timeoutMs = 2000;
+    var defaults = {{ checkout.clientConfigJson | safe }}.defaults;
 
     function parseHttpsUrl(value) {
       if (typeof value !== "string" || value.trim() === "") {
@@ -39,12 +39,37 @@
       return null;
     }
 
+    function firstString() {
+      for (var i = 0; i < arguments.length; i++) {
+        if (typeof arguments[i] === "string" && arguments[i].trim() !== "") {
+          return arguments[i].trim();
+        }
+      }
+      return "";
+    }
+
+    function resolveLinks(payload, mode) {
+      var nested = payload.paymentLinks && typeof payload.paymentLinks === "object" && !Array.isArray(payload.paymentLinks)
+        ? payload.paymentLinks
+        : {};
+      var modeDefaults = defaults && defaults[mode] ? defaults[mode] : {};
+      var legacy = firstString(payload.paymentLinkUrl);
+      var blueCandidate = firstString(payload.blueUrl, payload.bluePaymentLinkUrl, nested.blue, legacy, modeDefaults.blue);
+      var brownCandidate = firstString(payload.darkBrownUrl, payload.dark_brown, nested.dark_brown, nested.darkBrown, legacy, modeDefaults.dark_brown);
+      var blue = validatePaymentLinkUrl(blueCandidate, mode);
+      var darkBrown = validatePaymentLinkUrl(brownCandidate, mode);
+      if (!blue || !darkBrown) {
+        return null;
+      }
+      return { blue: blue, dark_brown: darkBrown };
+    }
+
     function parseRuntimeFlag(payload) {
       if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
         return null;
       }
       if (payload.enabled === false) {
-        return { enabled: false, url: amazonUrl, showTestBanner: false };
+        return { enabled: false, mode: "off", links: { blue: "", dark_brown: "" }, showTestBanner: false };
       }
       if (payload.enabled !== true) {
         return null;
@@ -53,31 +78,16 @@
       if (mode !== "test" && mode !== "live") {
         return null;
       }
-      var paymentLinkUrl = validatePaymentLinkUrl(payload.paymentLinkUrl, mode);
-      if (!paymentLinkUrl) {
+      var links = resolveLinks(payload, mode);
+      if (!links) {
         return null;
       }
       return {
         enabled: true,
-        url: paymentLinkUrl,
+        mode: mode,
+        links: links,
         showTestBanner: mode === "test",
       };
-    }
-
-    function applyCheckout(state) {
-      var links = document.querySelectorAll("[data-checkout-link]");
-      for (var i = 0; i < links.length; i++) {
-        links[i].setAttribute("href", state.url);
-      }
-      var banner = document.getElementById("stripeTestBanner");
-      if (banner) {
-        banner.hidden = !state.showTestBanner;
-      }
-      if (state.showTestBanner) {
-        document.body.classList.add("has-stripe-test-banner");
-      } else {
-        document.body.classList.remove("has-stripe-test-banner");
-      }
     }
 
     var controller = typeof AbortController === "function" ? new AbortController() : null;
@@ -99,8 +109,8 @@
       })
       .then(function (payload) {
         var state = parseRuntimeFlag(payload);
-        if (state) {
-          applyCheckout(state);
+        if (state && window.LaunchLeadCheckout && typeof window.LaunchLeadCheckout.applyCheckout === "function") {
+          window.LaunchLeadCheckout.applyCheckout(state);
         }
       })
       .catch(function () {

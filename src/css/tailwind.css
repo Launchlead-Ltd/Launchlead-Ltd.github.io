@@ -41,6 +41,208 @@ iframe:focus {
   margin-top: 5rem;
 }
 
+.stripe-checkout-root[hidden] {
+  display: none !important;
+}
+
+.stripe-checkout-backdrop,
+.stripe-checkout-close,
+.stripe-checkout-js-only {
+  display: none;
+}
+
+.stripe-checkout-dialog {
+  max-width: 28rem;
+  margin: 1.5rem auto 2.5rem;
+  padding: 1.5rem;
+  background: #fff;
+  color: #1f2937;
+  border-radius: 1rem;
+  box-shadow: 0 20px 40px rgb(0 20 100 / 0.18);
+}
+
+.stripe-checkout-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.stripe-checkout-dialog__title {
+  margin: 0;
+  color: #001464;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stripe-checkout-close {
+  border: 0;
+  background: transparent;
+  color: #001464;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stripe-checkout-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 0.5rem;
+}
+
+.stripe-checkout-price__offer {
+  color: #001464;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.stripe-checkout-price__label,
+.stripe-checkout-price__rrp-label,
+.stripe-checkout-postage,
+.stripe-checkout-amazon {
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.stripe-checkout-price__rrp {
+  color: #6b7280;
+}
+
+.stripe-checkout-postage {
+  margin: 0 0 1rem;
+}
+
+.stripe-checkout-test-badge {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  background: #fff4d6;
+  color: #001464;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stripe-checkout-test-badge[hidden] {
+  display: none;
+}
+
+.stripe-checkout-colours {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.stripe-checkout-colours legend {
+  margin-bottom: 0.6rem;
+  color: #001464;
+  font-weight: 700;
+}
+
+.stripe-checkout-colour {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.85rem;
+  cursor: pointer;
+}
+
+.stripe-checkout-colour:has(input:checked) {
+  border-color: #001464;
+  box-shadow: 0 0 0 2px rgb(0 20 100 / 0.12);
+}
+
+.stripe-checkout-colour input {
+  accent-color: #001464;
+}
+
+.stripe-checkout-swatch {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(0 0 0 / 0.15);
+}
+
+.stripe-checkout-swatch--blue {
+  background: #2e77ff;
+}
+
+.stripe-checkout-swatch--dark-brown {
+  background: #4a2c1a;
+}
+
+.stripe-checkout-pay {
+  display: inline-block;
+  margin: 0.35rem 0.5rem 0.35rem 0;
+  padding: 0.9rem 1.6rem;
+  border-radius: 9999px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.stripe-checkout-nojs p {
+  margin: 0 0 0.75rem;
+  color: #4b5563;
+}
+
+.stripe-checkout-amazon {
+  margin: 1rem 0 0;
+}
+
+.stripe-checkout-amazon a {
+  color: #001464;
+  font-weight: 700;
+}
+
+html.stripe-checkout-js .stripe-checkout-js-only {
+  display: block;
+}
+
+html.stripe-checkout-js .stripe-checkout-close {
+  display: inline-flex;
+}
+
+html.stripe-checkout-js .stripe-checkout-root {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+html.stripe-checkout-js .stripe-checkout-root.is-open {
+  display: flex;
+}
+
+html.stripe-checkout-js .stripe-checkout-backdrop {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: rgb(0 20 100 / 0.55);
+}
+
+html.stripe-checkout-js .stripe-checkout-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(28rem, 100%);
+  margin: 0;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+
+body.stripe-checkout-open {
+  overflow: hidden;
+}
+
 .skip-link {
   position: absolute;
   width: 1px;

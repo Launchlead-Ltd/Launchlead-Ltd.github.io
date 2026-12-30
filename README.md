@@ -12,7 +12,7 @@ npm run tw
 Production build:
 
 ```bash
-npm run build:prod
+npm run build
 ```
 
 ## Stripe Payment Link checkout
@@ -21,7 +21,26 @@ Checkout stays **off** by default. Buy buttons keep the existing Amazon UK URL:
 
 `https://www.amazon.co.uk/dp/B0B5S2DHV3?th=1`
 
+When checkout is on, visitors pick **Blue** or **Dark Brown**, then continue to the matching Stripe Payment Link. In-stock colours are Blue and Dark Brown only. The launch offer is **£14.99** (from **£19.99** RRP) plus **£3.95 UK Tracked 48** postage (Royal Mail, 2–3 business days, UK delivery only, qty 1–10).
+
 A Stripe-hosted Payment Link needs no backend and no secret keys. **Never commit Stripe API keys or secrets.** Payment Link URLs are public.
+
+### Flip checkout on or off
+
+GitHub repo **Variables** (not secrets), then rebuild:
+
+1. **Test / Sandbox:** `STRIPE_CHECKOUT_ENABLED=true` and `STRIPE_CHECKOUT_MODE=test`
+2. **Live:** `STRIPE_CHECKOUT_ENABLED=true` and `STRIPE_CHECKOUT_MODE=live`
+3. **Off:** unset `STRIPE_CHECKOUT_ENABLED`, or set it to anything other than `true`
+
+The four verified Payment Links are already built into `lib/stripe-checkout.js`, so you do not need to paste URLs to turn checkout on.
+
+### Built-in Payment Links
+
+| Mode | Blue | Dark Brown |
+| --- | --- | --- |
+| `live` | `https://buy.stripe.com/dRm9AU5VH5if2QN0hs5Rm00` | `https://buy.stripe.com/eVqbJ2abXaCz62Z9S25Rm01` |
+| `test` | `https://buy.stripe.com/test_dRm7sN3wReM4d2O4alfMA00` | `https://buy.stripe.com/test_6oUcN75EZ0VefaWayJfMA01` |
 
 ### Build-time env vars
 
@@ -31,26 +50,25 @@ These are read when Eleventy builds the site:
 | --- | --- | --- |
 | `STRIPE_CHECKOUT_ENABLED` | unset / off | Set to the exact string `true` to bake Stripe checkout into the HTML. Any other value keeps Amazon. |
 | `STRIPE_CHECKOUT_MODE` | `test` | `test` or `live`. Used only when checkout is enabled. |
-| `STRIPE_PAYMENT_LINK_URL` | unset | Stripe Payment Link. Required when checkout is enabled. |
+| `STRIPE_PAYMENT_LINK_BLUE_URL` | built-in for the mode | Optional Blue Payment Link override. |
+| `STRIPE_PAYMENT_LINK_DARK_BROWN_URL` | built-in for the mode | Optional Dark Brown Payment Link override. |
+| `STRIPE_PAYMENT_LINK_URL` | unset | Optional legacy override applied to both colours when a per-colour URL is not set. |
 | `STRIPE_FLAG_URL` | unset | Optional public `https` JSON URL for a runtime on/off switch. See below. |
 
 Safety checks when checkout is enabled:
 
-- **Test mode** (the default) requires `https://buy.stripe.com/test_...`. Missing, non-Stripe, or live `buy.stripe.com` URLs fail the build. Test builds also show a clear test-mode banner.
+- **Test mode** (the default) requires `https://buy.stripe.com/test_...`. Non-Stripe or live `buy.stripe.com` URLs fail the build. Test builds also show a clear test-mode banner.
 - **Live mode** requires `https://buy.stripe.com/...` and rejects `test_` URLs.
 
 ### Preview locally in test mode
 
-Create a test Payment Link in the Stripe Dashboard (test mode), then:
-
 ```bash
 STRIPE_CHECKOUT_ENABLED=true \
 STRIPE_CHECKOUT_MODE=test \
-STRIPE_PAYMENT_LINK_URL='https://buy.stripe.com/test_...' \
 npm run tw
 ```
 
-Confirm every **Buy now** button opens the Stripe test Payment Link and that the test-mode banner is visible.
+Confirm every **Buy now** button opens the Blue / Dark Brown picker, each colour continues to the matching Stripe test Payment Link, and the test-mode banner is visible.
 
 To preview the default Amazon checkout, run `npm run tw` with those variables unset.
 
@@ -59,13 +77,10 @@ To preview the default Amazon checkout, run `npm run tw` with those variables un
 Production deploys from `.github/workflows/gh-pages.yml` and leaves checkout **off** unless you set repository variables. Do not hard-code `STRIPE_CHECKOUT_ENABLED=true` in the workflow.
 
 1. In GitHub: **Settings → Secrets and variables → Actions → Variables**.
-2. Add:
-   - `STRIPE_CHECKOUT_ENABLED` = `true`
-   - `STRIPE_CHECKOUT_MODE` = `test` first, then `live` when ready
-   - `STRIPE_PAYMENT_LINK_URL` = the matching Payment Link
+2. Add `STRIPE_CHECKOUT_ENABLED=true` and `STRIPE_CHECKOUT_MODE=test` first, then `live` when ready.
 3. Re-run the GitHub Pages workflow, or push to `main`.
 
-These are repository **variables**, not secrets. The Payment Link URL is public in the built HTML.
+These are repository **variables**, not secrets. The Payment Link URLs are public in the built HTML.
 
 To turn checkout off again, set `STRIPE_CHECKOUT_ENABLED` to anything other than `true` (or delete it) and rebuild.
 
@@ -73,21 +88,36 @@ To turn checkout off again, set `STRIPE_CHECKOUT_ENABLED` to anything other than
 
 If you want to toggle checkout **without rebuilding**, set the repository variable `STRIPE_FLAG_URL` to a public JSON file, for example a GitHub Gist raw URL.
 
-The JSON must look like:
+The JSON can be as small as:
+
+```json
+{ "enabled": true, "mode": "test" }
+```
+
+or:
+
+```json
+{ "enabled": true, "mode": "live" }
+```
+
+Optional per-colour overrides are still validated as `https://buy.stripe.com/...`, and `test_` must match `"mode": "test"`:
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "mode": "test",
-  "paymentLinkUrl": "https://buy.stripe.com/test_..."
+  "paymentLinks": {
+    "blue": "https://buy.stripe.com/test_...",
+    "dark_brown": "https://buy.stripe.com/test_..."
+  }
 }
 ```
 
-When `STRIPE_FLAG_URL` is set, the built pages include a tiny client-side script. It fetches that JSON with a 2 second timeout and `cache: 'no-store'`, applies the same test/live URL rules, and updates the three Buy now links plus the test-mode banner.
+When `STRIPE_FLAG_URL` is set, the built pages include a tiny client-side script. It fetches that JSON with a 2 second timeout and `cache: 'no-store'`, applies the same test/live URL rules, and updates the Buy now buttons, colour picker, and test-mode banner.
 
 - `enabled: false` switches the buttons back to Amazon UK.
-- `enabled: true` with `mode: "test"` requires `https://buy.stripe.com/test_...`.
-- `enabled: true` with `mode: "live"` requires `https://buy.stripe.com/...` and rejects `test_` URLs.
+- `enabled: true` with `mode: "test"` uses the built-in test links unless valid overrides are supplied.
+- `enabled: true` with `mode: "live"` uses the built-in live links and rejects `test_` URLs.
 - If the fetch fails, times out, or the JSON is invalid, the page stays on the build-time default (Amazon UK, unless you also enabled checkout at build time).
 
 Leave `STRIPE_CHECKOUT_ENABLED` unset when you only want the runtime flag. The first paint then stays on Amazon until a valid enabled JSON payload arrives.

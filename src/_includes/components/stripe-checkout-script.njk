@@ -1,0 +1,177 @@
+{% if checkout.showCheckoutUi %}
+<script>
+  (function () {
+    var config = {{ checkout.clientConfigJson | safe }};
+    var root = document.getElementById("stripe-checkout");
+    var dialog = document.getElementById("stripeCheckoutDialog");
+    var payLink = document.getElementById("stripeCheckoutPay");
+    var testBadge = document.getElementById("stripeCheckoutTestBadge");
+    var lastTrigger = null;
+    var selectedColour = "blue";
+
+    if (!root || !dialog) {
+      return;
+    }
+
+    document.documentElement.classList.add("stripe-checkout-js");
+
+    function currentLinks() {
+      return config.links || { blue: "", dark_brown: "" };
+    }
+
+    function updatePayLink() {
+      if (!payLink) {
+        return;
+      }
+      var links = currentLinks();
+      var href = links[selectedColour] || links.blue || "#";
+      payLink.setAttribute("href", href);
+      payLink.setAttribute("target", "_blank");
+      payLink.setAttribute("rel", "noopener noreferrer");
+    }
+
+    function setBuyButtonsEnabled(enabled) {
+      var buttons = document.querySelectorAll("[data-checkout-buy]");
+      for (var i = 0; i < buttons.length; i++) {
+        if (enabled) {
+          buttons[i].setAttribute("href", "#stripe-checkout");
+          buttons[i].setAttribute("data-checkout-open", "true");
+          buttons[i].removeAttribute("data-checkout-link");
+        } else {
+          buttons[i].setAttribute("href", config.amazonUrl);
+          buttons[i].removeAttribute("data-checkout-open");
+          buttons[i].setAttribute("data-checkout-link", "");
+        }
+      }
+    }
+
+    function applyCheckout(state) {
+      config.enabled = Boolean(state.enabled);
+      config.mode = state.enabled ? state.mode : "off";
+      config.links = state.enabled ? state.links : { blue: "", dark_brown: "" };
+
+      var banner = document.getElementById("stripeTestBanner");
+      var showTestBanner = Boolean(state.showTestBanner);
+      if (banner) {
+        banner.hidden = !showTestBanner;
+      }
+      if (showTestBanner) {
+        document.body.classList.add("has-stripe-test-banner");
+      } else {
+        document.body.classList.remove("has-stripe-test-banner");
+      }
+      if (testBadge) {
+        testBadge.hidden = !(state.enabled && state.mode === "test");
+      }
+
+      if (state.enabled) {
+        root.hidden = false;
+        setBuyButtonsEnabled(true);
+        updatePayLink();
+        var colourLinks = root.querySelectorAll("[data-checkout-pay-colour]");
+        for (var i = 0; i < colourLinks.length; i++) {
+          var colour = colourLinks[i].getAttribute("data-checkout-pay-colour");
+          colourLinks[i].setAttribute("href", config.links[colour] || "#");
+        }
+      } else {
+        closeCheckout();
+        root.hidden = true;
+        setBuyButtonsEnabled(false);
+      }
+    }
+
+    function openCheckout(trigger) {
+      if (!config.enabled) {
+        return;
+      }
+      lastTrigger = trigger || document.activeElement;
+      root.hidden = false;
+      root.classList.add("is-open");
+      document.body.classList.add("stripe-checkout-open");
+      updatePayLink();
+      var selected = dialog.querySelector('input[name="stripe-checkout-colour"]:checked') || dialog.querySelector("[data-checkout-close]");
+      if (selected && typeof selected.focus === "function") {
+        selected.focus();
+      }
+    }
+
+    function closeCheckout() {
+      root.classList.remove("is-open");
+      document.body.classList.remove("stripe-checkout-open");
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+    }
+
+    function focusableElements() {
+      return dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    }
+
+    document.addEventListener("click", function (event) {
+      var openTrigger = event.target.closest("[data-checkout-open]");
+      if (openTrigger) {
+        event.preventDefault();
+        openCheckout(openTrigger);
+        return;
+      }
+      if (event.target.closest("[data-checkout-close]")) {
+        event.preventDefault();
+        closeCheckout();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (!root.classList.contains("is-open")) {
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeCheckout();
+        return;
+      }
+      if (event.key !== "Tab") {
+        return;
+      }
+      var nodes = focusableElements();
+      if (!nodes.length) {
+        return;
+      }
+      var first = nodes[0];
+      var last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    dialog.addEventListener("change", function (event) {
+      if (event.target && event.target.name === "stripe-checkout-colour") {
+        selectedColour = event.target.value === "dark_brown" ? "dark_brown" : "blue";
+        updatePayLink();
+      }
+    });
+
+    window.LaunchLeadCheckout = {
+      applyCheckout: applyCheckout,
+      getConfig: function () { return config; },
+    };
+
+    if (config.enabled) {
+      applyCheckout({
+        enabled: true,
+        mode: config.mode,
+        links: config.links,
+        showTestBanner: config.mode === "test",
+      });
+      if (window.location.hash === "#stripe-checkout") {
+        openCheckout();
+      }
+    } else {
+      applyCheckout({ enabled: false, showTestBanner: false });
+    }
+  })();
+</script>
+{% endif %}
