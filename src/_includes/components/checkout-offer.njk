@@ -1,0 +1,75 @@
+{# Price, colour choice, and a direct Payment Link Buy button.
+   Shown only when checkout is enabled (build flag, runtime flag, or ?checkout=test). #}
+{% set offerBuyHref = checkout.links.blue if checkout.enabled else "#" %}
+<div
+  id="{{ offerId }}"
+  class="checkout-offer{% if offerVariant %} checkout-offer--{{ offerVariant }}{% endif %}"
+  data-checkout-offer
+  {% if not checkout.enabled %}hidden{% endif %}
+>
+  {% if offerHeading %}
+    <h2 class="checkout-offer__heading">{{ offerHeading }}</h2>
+  {% endif %}
+
+  <p class="checkout-offer__price">
+    <span class="checkout-offer__amount">£14.99</span>
+    <s class="checkout-offer__rrp">£19.99</s>
+    <span class="checkout-offer__badge">Launch sale</span>
+  </p>
+  <p class="checkout-offer__delivery">+ £3.95 UK Tracked 48 delivery (2–3 working days)</p>
+  <p class="checkout-offer__dispatch">Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48. UK delivery only.</p>
+
+  <fieldset class="checkout-offer__colours">
+    <legend class="checkout-offer__legend">Colour</legend>
+    <label class="checkout-offer__colour">
+      <input
+        type="radio"
+        name="{{ offerKey }}-checkout-colour"
+        value="blue"
+        checked
+        data-checkout-offer-colour="blue"
+      >
+      <span class="stripe-checkout-swatch stripe-checkout-swatch--blue" aria-hidden="true"></span>
+      <span>Blue</span>
+    </label>
+    <label class="checkout-offer__colour">
+      <input
+        type="radio"
+        name="{{ offerKey }}-checkout-colour"
+        value="dark_brown"
+        data-checkout-offer-colour="dark_brown"
+      >
+      <span class="stripe-checkout-swatch stripe-checkout-swatch--dark-brown" aria-hidden="true"></span>
+      <span>Dark Brown <span class="checkout-offer__hint">almost black</span></span>
+    </label>
+  </fieldset>
+
+  <a
+    class="checkout-offer__buy gradient"
+    data-checkout-direct-buy
+    href="{{ offerBuyHref }}"
+    {% if checkout.enabled %}target="_blank" rel="noopener noreferrer"{% endif %}
+  >
+    Buy now
+  </a>
+
+  <noscript>
+    <p class="checkout-offer__noscript">JavaScript is off. Choose a colour to continue:</p>
+    <a
+      class="checkout-offer__buy gradient"
+      data-checkout-pay-colour="blue"
+      href="{{ checkout.links.blue or '#' }}"
+      {% if checkout.enabled %}target="_blank" rel="noopener noreferrer"{% endif %}
+    >
+      Buy Blue
+    </a>
+    <a
+      class="checkout-offer__buy gradient"
+      data-checkout-pay-colour="dark_brown"
+      href="{{ checkout.links.dark_brown or '#' }}"
+      {% if checkout.enabled %}target="_blank" rel="noopener noreferrer"{% endif %}
+    >
+      Buy Dark Brown
+    </a>
+  </noscript>
+</div>

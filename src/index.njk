@@ -11,15 +11,16 @@ permalink: /
 
 <!-- Hero -->
 <div class="pt-24">
-  <div class="container px-16 mx-auto flex flex-wrap flex-col lg:flex-row items-center">
+  <div class="hero-row container px-16 mx-auto flex flex-wrap flex-col lg:flex-row items-center">
 
     <!--Left Col-->
-    <div class="lg:px-8 lg:pl-14 flex flex-col w-full lg:w-2/4 justify-center items-start text-center lg:text-left">
+    <div class="hero-copy lg:px-8 lg:pl-14 flex flex-col w-full lg:w-2/4 justify-center items-start text-center lg:text-left">
       {# <p class="uppercase tracking-loose w-full">Unleash the fun</p> #}
-      <h1 class="w-full my-4 text-4xl font-bold leading-tight text-center lg:text-left text-white text-opacity-100">
+      <h1 class="hero-title w-full my-4 text-4xl font-bold leading-tight text-center lg:text-left text-white text-opacity-100">
         A Dog Lead &amp; Ball Thrower In One!
       </h1>
 
+      <div class="hero-copy-rest w-full">
       <ul class="w-full leading-normal text-lg mb-8 text-center lg:text-left lg:list-disc lg:pr-8 lg:pl-14">
         <li>Throws up to 50 meters!</li>
         <li>Length: 1.2 m long (120cm)</li>
@@ -38,18 +39,24 @@ permalink: /
     <a href="#see-it-in-action" class="mx-auto lg:mx-0 hover:underline text-white text-opacity-90 font-bold rounded-full mb-6 py-4 px-8 shadow-lg transform transition hover:scale-105 duration-300 ease-in-out gradient">
         See it in action
       </a>
+      </div>
   </div>
 
   <!--Right Col-->
-  <div class="lg:w-2/4 ">
+  <div class="hero-media lg:w-2/4 ">
     {% image {
       src: "/img/hero-banner-product.png",
       alt: "Blue nylon LaunchLead dog lead in a loop, with a silver clip and a blue tennis ball in the cradle",
       sizes: "(min-width: 1024px) 530px, calc(100vw - 8rem)",
       loading: "eager",
       fetchpriority: "high",
-      imgClass: "lg:mt-20 mx-auto text-center"
+      imgClass: "hero-product-image lg:mt-20 mx-auto text-center"
     } %}
+    {% set offerKey = "hero" %}
+    {% set offerId = "hero-buy" %}
+    {% set offerHeading = "" %}
+    {% set offerVariant = "hero" %}
+    {% include "components/checkout-offer.njk" %}
   </div>
 </div>
 </div>
@@ -337,3 +344,11 @@ permalink: /
     </div>
   </div>
 </section> #}
+
+<section class="checkout-offer-repeat container max-w-5xl mx-auto px-6 pb-8">
+  {% set offerKey = "repeat" %}
+  {% set offerId = "repeat-buy" %}
+  {% set offerHeading = "Ready to buy?" %}
+  {% set offerVariant = "repeat" %}
+  {% include "components/checkout-offer.njk" %}
+</section>

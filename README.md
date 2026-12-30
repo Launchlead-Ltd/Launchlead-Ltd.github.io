@@ -21,7 +21,7 @@ Checkout stays **off** by default. Buy buttons keep the existing Amazon UK URL:
 
 `https://www.amazon.co.uk/dp/B0B5S2DHV3?th=1`
 
-When checkout is on, visitors pick **Blue** or **Dark Brown**, then continue to the matching Stripe Payment Link. In-stock colours are Blue and Dark Brown only. The launch offer is **£14.99** (from **£19.99** RRP) plus **£3.95 UK Tracked 48** postage (Royal Mail, 2–3 business days, UK delivery only, qty 1–10).
+When checkout is on, the homepage shows the launch price next to the product image, an inline Blue / Dark Brown choice, and a Buy now button that opens the matching Stripe Payment Link. Other **Buy now** buttons still open the colour picker. A sticky buy bar appears on small screens, and the price block is repeated further down the homepage. In-stock colours are Blue and Dark Brown only. The launch offer is **£14.99** (from **£19.99** RRP) plus **£3.95 UK Tracked 48** delivery. Price blocks note: Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48. UK delivery only.
 
 A Stripe-hosted Payment Link needs no backend and no secret keys. **Never commit Stripe API keys or secrets.** Payment Link URLs are public.
 
@@ -80,7 +80,7 @@ Checkout stays off for normal visitors. To click through the Sandbox Blue / Dark
 
 That query parameter is test-only:
 
-- It enables the Test Mode banner and the Blue / Dark Brown colour picker.
+- It enables the Test Mode banner, homepage price and Buy blocks, sticky buy bar, and the Blue / Dark Brown colour picker.
 - It uses only the built-in Sandbox Payment Links.
 - `?checkout=live`, `?checkout=true`, and any other value are ignored.
 - Query parameters never turn on live checkout and never override Payment Link URLs.
@@ -128,7 +128,7 @@ Optional per-colour overrides are still validated as `https://buy.stripe.com/...
 }
 ```
 
-When `STRIPE_FLAG_URL` is set, the built pages include a tiny client-side script. It fetches that JSON with a 2 second timeout and `cache: 'no-store'`, applies the same test/live URL rules, and updates the Buy now buttons, colour picker, and test-mode banner.
+When `STRIPE_FLAG_URL` is set, the built pages include a tiny client-side script. It fetches that JSON with a 2 second timeout and `cache: 'no-store'`, applies the same test/live URL rules, and updates the Buy now buttons, homepage price blocks, sticky buy bar, colour picker, and test-mode banner.
 
 - `enabled: false` switches the buttons back to Amazon UK.
 - `enabled: true` with `mode: "test"` uses the built-in test links unless valid overrides are supplied.
