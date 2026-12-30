@@ -338,6 +338,26 @@
   </div>
 </footer>
 
+    <div
+  id="sticky-buy-bar"
+  class="sticky-buy-bar"
+  data-checkout-offer
+  hidden
+>
+  <p class="sticky-buy-bar__price">
+    <span class="sticky-buy-bar__amount">£14.99</span>
+    <s class="sticky-buy-bar__rrp">£19.99</s>
+  </p>
+  <button
+    type="button"
+    class="sticky-buy-bar__buy gradient"
+    data-sticky-buy
+    aria-label="Buy LaunchLead for £14.99"
+  >
+    Buy now
+  </button>
+</div>
+
     
 <div
   id="stripe-checkout"
@@ -389,7 +409,7 @@
         <label class="stripe-checkout-colour">
           <input type="radio" name="stripe-checkout-colour" value="dark_brown" data-checkout-colour="dark_brown">
           <span class="stripe-checkout-swatch stripe-checkout-swatch--dark-brown" aria-hidden="true"></span>
-          <span>Dark Brown</span>
+          <span>Dark Brown <span class="stripe-checkout-colour__hint">almost black</span></span>
         </label>
       </fieldset>
 
@@ -562,6 +582,8 @@
     var selectedColour = "blue";
     var previewLocked = false;
     var previewApi = window.LaunchLeadCheckoutPreview;
+    var heroBuyInView = false;
+    var stickyObserver = null;
 
     if (!root || !dialog) {
       return;
@@ -573,15 +595,49 @@
       return config.links || { blue: "", dark_brown: "" };
     }
 
+    function selectedHref() {
+      var links = currentLinks();
+      return links[selectedColour] || links.blue || "#";
+    }
+
     function updatePayLink() {
       if (!payLink) {
         return;
       }
-      var links = currentLinks();
-      var href = links[selectedColour] || links.blue || "#";
-      payLink.setAttribute("href", href);
+      payLink.setAttribute("href", selectedHref());
       payLink.setAttribute("target", "_blank");
       payLink.setAttribute("rel", "noopener noreferrer");
+    }
+
+    function updateDirectBuyLinks() {
+      var href = selectedHref();
+      var buttons = document.querySelectorAll("[data-checkout-direct-buy]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("href", href);
+        buttons[i].setAttribute("target", "_blank");
+        buttons[i].setAttribute("rel", "noopener noreferrer");
+      }
+
+      var colourLinks = document.querySelectorAll("[data-checkout-pay-colour]");
+      var links = currentLinks();
+      for (var j = 0; j < colourLinks.length; j++) {
+        var colour = colourLinks[j].getAttribute("data-checkout-pay-colour");
+        colourLinks[j].setAttribute("href", links[colour] || "#");
+      }
+    }
+
+    function syncColourInputs() {
+      var inputs = document.querySelectorAll("[data-checkout-offer-colour], input[name='stripe-checkout-colour']");
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].checked = inputs[i].value === selectedColour;
+      }
+    }
+
+    function setSelectedColour(colour) {
+      selectedColour = colour === "dark_brown" ? "dark_brown" : "blue";
+      syncColourInputs();
+      updatePayLink();
+      updateDirectBuyLinks();
     }
 
     function setBuyButtonsEnabled(enabled) {
@@ -597,6 +653,49 @@
           buttons[i].setAttribute("data-checkout-link", "");
         }
       }
+    }
+
+    function isMobileViewport() {
+      return window.matchMedia("(max-width: 767px)").matches;
+    }
+
+    function updateStickyBar() {
+      var bar = document.getElementById("sticky-buy-bar");
+      if (!bar) {
+        return;
+      }
+      var show = Boolean(config.enabled) && isMobileViewport() && !heroBuyInView;
+      bar.hidden = !show;
+      document.body.classList.toggle("has-sticky-buy", show);
+    }
+
+    function setOfferUiVisible(enabled) {
+      document.body.classList.toggle("checkout-enabled", Boolean(enabled));
+      var offers = document.querySelectorAll("[data-checkout-offer]");
+      for (var i = 0; i < offers.length; i++) {
+        if (offers[i].id === "sticky-buy-bar") {
+          continue;
+        }
+        offers[i].hidden = !enabled;
+      }
+      updateStickyBar();
+    }
+
+    function observeHeroBuy() {
+      var heroBuy = document.getElementById("hero-buy");
+      if (!heroBuy || typeof IntersectionObserver !== "function") {
+        heroBuyInView = false;
+        updateStickyBar();
+        return;
+      }
+      if (stickyObserver) {
+        stickyObserver.disconnect();
+      }
+      stickyObserver = new IntersectionObserver(function (entries) {
+        heroBuyInView = Boolean(entries[0] && entries[0].isIntersecting);
+        updateStickyBar();
+      }, { threshold: 0.35 });
+      stickyObserver.observe(heroBuy);
     }
 
     function applyCheckout(state) {
@@ -621,7 +720,9 @@
       if (state.enabled) {
         root.hidden = false;
         setBuyButtonsEnabled(true);
+        setOfferUiVisible(true);
         updatePayLink();
+        updateDirectBuyLinks();
         var colourLinks = root.querySelectorAll("[data-checkout-pay-colour]");
         for (var i = 0; i < colourLinks.length; i++) {
           var colour = colourLinks[i].getAttribute("data-checkout-pay-colour");
@@ -631,6 +732,7 @@
         closeCheckout();
         root.hidden = true;
         setBuyButtonsEnabled(false);
+        setOfferUiVisible(false);
       }
     }
 
@@ -661,7 +763,26 @@
       return dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
     }
 
+    function handleStickyBuy(trigger) {
+      var heroBuy = document.getElementById("hero-buy");
+      if (heroBuy && !heroBuy.hidden) {
+        heroBuy.scrollIntoView({ behavior: "smooth", block: "center" });
+        var buy = heroBuy.querySelector("[data-checkout-direct-buy]");
+        if (buy && typeof buy.focus === "function") {
+          buy.focus();
+        }
+        return;
+      }
+      openCheckout(trigger);
+    }
+
     document.addEventListener("click", function (event) {
+      var stickyBuy = event.target.closest("[data-sticky-buy]");
+      if (stickyBuy) {
+        event.preventDefault();
+        handleStickyBuy(stickyBuy);
+        return;
+      }
       var openTrigger = event.target.closest("[data-checkout-open]");
       if (openTrigger) {
         event.preventDefault();
@@ -701,12 +822,16 @@
       }
     });
 
-    dialog.addEventListener("change", function (event) {
-      if (event.target && event.target.name === "stripe-checkout-colour") {
-        selectedColour = event.target.value === "dark_brown" ? "dark_brown" : "blue";
-        updatePayLink();
+    document.addEventListener("change", function (event) {
+      if (!event.target) {
+        return;
+      }
+      if (event.target.name === "stripe-checkout-colour" || event.target.hasAttribute("data-checkout-offer-colour")) {
+        setSelectedColour(event.target.value);
       }
     });
+
+    window.addEventListener("resize", updateStickyBar);
 
     function applySandboxPreview() {
       if (!previewApi || typeof previewApi.sandboxPreviewState !== "function") {
@@ -734,6 +859,8 @@
       getConfig: function () { return config; },
       isPreviewLocked: function () { return previewLocked; },
     };
+
+    observeHeroBuy();
 
     if (
       previewApi &&

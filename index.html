@@ -141,15 +141,16 @@
         
 <!-- Hero -->
 <div class="pt-24">
-  <div class="container px-16 mx-auto flex flex-wrap flex-col lg:flex-row items-center">
+  <div class="hero-row container px-16 mx-auto flex flex-wrap flex-col lg:flex-row items-center">
 
     <!--Left Col-->
-    <div class="lg:px-8 lg:pl-14 flex flex-col w-full lg:w-2/4 justify-center items-start text-center lg:text-left">
+    <div class="hero-copy lg:px-8 lg:pl-14 flex flex-col w-full lg:w-2/4 justify-center items-start text-center lg:text-left">
       
-      <h1 class="w-full my-4 text-4xl font-bold leading-tight text-center lg:text-left text-white text-opacity-100">
+      <h1 class="hero-title w-full my-4 text-4xl font-bold leading-tight text-center lg:text-left text-white text-opacity-100">
         A Dog Lead &amp; Ball Thrower In One!
       </h1>
 
+      <div class="hero-copy-rest w-full">
       <ul class="w-full leading-normal text-lg mb-8 text-center lg:text-left lg:list-disc lg:pr-8 lg:pl-14">
         <li>Throws up to 50 meters!</li>
         <li>Length: 1.2 m long (120cm)</li>
@@ -168,11 +169,89 @@
     <a href="#see-it-in-action" class="mx-auto lg:mx-0 hover:underline text-white text-opacity-90 font-bold rounded-full mb-6 py-4 px-8 shadow-lg transform transition hover:scale-105 duration-300 ease-in-out gradient">
         See it in action
       </a>
+      </div>
   </div>
 
   <!--Right Col-->
-  <div class="lg:w-2/4 ">
-    <picture><source type="image/avif" srcset="/img/hero-banner-product-530w.avif" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"><source type="image/webp" srcset="/img/hero-banner-product-530w.webp" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"><img src="/img/hero-banner-product-530w.png" alt="Blue nylon LaunchLead dog lead in a loop, with a silver clip and a blue tennis ball in the cradle" loading="eager" decoding="async" class="lg:mt-20 mx-auto text-center" fetchpriority="high" width="530" height="424"></picture>
+  <div class="hero-media lg:w-2/4 ">
+    <picture><source type="image/avif" srcset="/img/hero-banner-product-530w.avif" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"><source type="image/webp" srcset="/img/hero-banner-product-530w.webp" sizes="(min-width: 1024px) 530px, calc(100vw - 8rem)"><img src="/img/hero-banner-product-530w.png" alt="Blue nylon LaunchLead dog lead in a loop, with a silver clip and a blue tennis ball in the cradle" loading="eager" decoding="async" class="hero-product-image lg:mt-20 mx-auto text-center" fetchpriority="high" width="530" height="424"></picture>
+    
+    
+    
+    
+    
+
+<div
+  id="hero-buy"
+  class="checkout-offer checkout-offer--hero"
+  data-checkout-offer
+  hidden
+>
+  
+
+  <p class="checkout-offer__price">
+    <span class="checkout-offer__amount">£14.99</span>
+    <s class="checkout-offer__rrp">£19.99</s>
+    <span class="checkout-offer__badge">Launch sale</span>
+  </p>
+  <p class="checkout-offer__delivery">+ £3.95 UK Tracked 48 delivery (2–3 working days)</p>
+  <p class="checkout-offer__dispatch">Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48. UK delivery only.</p>
+
+  <fieldset class="checkout-offer__colours">
+    <legend class="checkout-offer__legend">Colour</legend>
+    <label class="checkout-offer__colour">
+      <input
+        type="radio"
+        name="hero-checkout-colour"
+        value="blue"
+        checked
+        data-checkout-offer-colour="blue"
+      >
+      <span class="stripe-checkout-swatch stripe-checkout-swatch--blue" aria-hidden="true"></span>
+      <span>Blue</span>
+    </label>
+    <label class="checkout-offer__colour">
+      <input
+        type="radio"
+        name="hero-checkout-colour"
+        value="dark_brown"
+        data-checkout-offer-colour="dark_brown"
+      >
+      <span class="stripe-checkout-swatch stripe-checkout-swatch--dark-brown" aria-hidden="true"></span>
+      <span>Dark Brown <span class="checkout-offer__hint">almost black</span></span>
+    </label>
+  </fieldset>
+
+  <a
+    class="checkout-offer__buy gradient"
+    data-checkout-direct-buy
+    href="#"
+    
+  >
+    Buy now
+  </a>
+
+  <noscript>
+    <p class="checkout-offer__noscript">JavaScript is off. Choose a colour to continue:</p>
+    <a
+      class="checkout-offer__buy gradient"
+      data-checkout-pay-colour="blue"
+      href="#"
+      
+    >
+      Buy Blue
+    </a>
+    <a
+      class="checkout-offer__buy gradient"
+      data-checkout-pay-colour="dark_brown"
+      href="#"
+      
+    >
+      Buy Dark Brown
+    </a>
+  </noscript>
+</div>
+
   </div>
 </div>
 </div>
@@ -279,6 +358,88 @@
   
 
   
+
+<section class="checkout-offer-repeat container max-w-5xl mx-auto px-6 pb-8">
+  
+  
+  
+  
+  
+
+<div
+  id="repeat-buy"
+  class="checkout-offer checkout-offer--repeat"
+  data-checkout-offer
+  hidden
+>
+  
+    <h2 class="checkout-offer__heading">Ready to buy?</h2>
+  
+
+  <p class="checkout-offer__price">
+    <span class="checkout-offer__amount">£14.99</span>
+    <s class="checkout-offer__rrp">£19.99</s>
+    <span class="checkout-offer__badge">Launch sale</span>
+  </p>
+  <p class="checkout-offer__delivery">+ £3.95 UK Tracked 48 delivery (2–3 working days)</p>
+  <p class="checkout-offer__dispatch">Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48. UK delivery only.</p>
+
+  <fieldset class="checkout-offer__colours">
+    <legend class="checkout-offer__legend">Colour</legend>
+    <label class="checkout-offer__colour">
+      <input
+        type="radio"
+        name="repeat-checkout-colour"
+        value="blue"
+        checked
+        data-checkout-offer-colour="blue"
+      >
+      <span class="stripe-checkout-swatch stripe-checkout-swatch--blue" aria-hidden="true"></span>
+      <span>Blue</span>
+    </label>
+    <label class="checkout-offer__colour">
+      <input
+        type="radio"
+        name="repeat-checkout-colour"
+        value="dark_brown"
+        data-checkout-offer-colour="dark_brown"
+      >
+      <span class="stripe-checkout-swatch stripe-checkout-swatch--dark-brown" aria-hidden="true"></span>
+      <span>Dark Brown <span class="checkout-offer__hint">almost black</span></span>
+    </label>
+  </fieldset>
+
+  <a
+    class="checkout-offer__buy gradient"
+    data-checkout-direct-buy
+    href="#"
+    
+  >
+    Buy now
+  </a>
+
+  <noscript>
+    <p class="checkout-offer__noscript">JavaScript is off. Choose a colour to continue:</p>
+    <a
+      class="checkout-offer__buy gradient"
+      data-checkout-pay-colour="blue"
+      href="#"
+      
+    >
+      Buy Blue
+    </a>
+    <a
+      class="checkout-offer__buy gradient"
+      data-checkout-pay-colour="dark_brown"
+      href="#"
+      
+    >
+      Buy Dark Brown
+    </a>
+  </noscript>
+</div>
+
+</section>
       </main>
        <!-- Change the colour #ffffff to match the previous section colour -->
   <svg class="wave-top" aria-hidden="true" focusable="false" viewBox="0 0 1439 147" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -379,6 +540,26 @@
   </div>
 </footer>
 
+    <div
+  id="sticky-buy-bar"
+  class="sticky-buy-bar"
+  data-checkout-offer
+  hidden
+>
+  <p class="sticky-buy-bar__price">
+    <span class="sticky-buy-bar__amount">£14.99</span>
+    <s class="sticky-buy-bar__rrp">£19.99</s>
+  </p>
+  <button
+    type="button"
+    class="sticky-buy-bar__buy gradient"
+    data-sticky-buy
+    aria-label="Buy LaunchLead for £14.99"
+  >
+    Buy now
+  </button>
+</div>
+
     
 <div
   id="stripe-checkout"
@@ -430,7 +611,7 @@
         <label class="stripe-checkout-colour">
           <input type="radio" name="stripe-checkout-colour" value="dark_brown" data-checkout-colour="dark_brown">
           <span class="stripe-checkout-swatch stripe-checkout-swatch--dark-brown" aria-hidden="true"></span>
-          <span>Dark Brown</span>
+          <span>Dark Brown <span class="stripe-checkout-colour__hint">almost black</span></span>
         </label>
       </fieldset>
 
@@ -603,6 +784,8 @@
     var selectedColour = "blue";
     var previewLocked = false;
     var previewApi = window.LaunchLeadCheckoutPreview;
+    var heroBuyInView = false;
+    var stickyObserver = null;
 
     if (!root || !dialog) {
       return;
@@ -614,15 +797,49 @@
       return config.links || { blue: "", dark_brown: "" };
     }
 
+    function selectedHref() {
+      var links = currentLinks();
+      return links[selectedColour] || links.blue || "#";
+    }
+
     function updatePayLink() {
       if (!payLink) {
         return;
       }
-      var links = currentLinks();
-      var href = links[selectedColour] || links.blue || "#";
-      payLink.setAttribute("href", href);
+      payLink.setAttribute("href", selectedHref());
       payLink.setAttribute("target", "_blank");
       payLink.setAttribute("rel", "noopener noreferrer");
+    }
+
+    function updateDirectBuyLinks() {
+      var href = selectedHref();
+      var buttons = document.querySelectorAll("[data-checkout-direct-buy]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("href", href);
+        buttons[i].setAttribute("target", "_blank");
+        buttons[i].setAttribute("rel", "noopener noreferrer");
+      }
+
+      var colourLinks = document.querySelectorAll("[data-checkout-pay-colour]");
+      var links = currentLinks();
+      for (var j = 0; j < colourLinks.length; j++) {
+        var colour = colourLinks[j].getAttribute("data-checkout-pay-colour");
+        colourLinks[j].setAttribute("href", links[colour] || "#");
+      }
+    }
+
+    function syncColourInputs() {
+      var inputs = document.querySelectorAll("[data-checkout-offer-colour], input[name='stripe-checkout-colour']");
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].checked = inputs[i].value === selectedColour;
+      }
+    }
+
+    function setSelectedColour(colour) {
+      selectedColour = colour === "dark_brown" ? "dark_brown" : "blue";
+      syncColourInputs();
+      updatePayLink();
+      updateDirectBuyLinks();
     }
 
     function setBuyButtonsEnabled(enabled) {
@@ -638,6 +855,49 @@
           buttons[i].setAttribute("data-checkout-link", "");
         }
       }
+    }
+
+    function isMobileViewport() {
+      return window.matchMedia("(max-width: 767px)").matches;
+    }
+
+    function updateStickyBar() {
+      var bar = document.getElementById("sticky-buy-bar");
+      if (!bar) {
+        return;
+      }
+      var show = Boolean(config.enabled) && isMobileViewport() && !heroBuyInView;
+      bar.hidden = !show;
+      document.body.classList.toggle("has-sticky-buy", show);
+    }
+
+    function setOfferUiVisible(enabled) {
+      document.body.classList.toggle("checkout-enabled", Boolean(enabled));
+      var offers = document.querySelectorAll("[data-checkout-offer]");
+      for (var i = 0; i < offers.length; i++) {
+        if (offers[i].id === "sticky-buy-bar") {
+          continue;
+        }
+        offers[i].hidden = !enabled;
+      }
+      updateStickyBar();
+    }
+
+    function observeHeroBuy() {
+      var heroBuy = document.getElementById("hero-buy");
+      if (!heroBuy || typeof IntersectionObserver !== "function") {
+        heroBuyInView = false;
+        updateStickyBar();
+        return;
+      }
+      if (stickyObserver) {
+        stickyObserver.disconnect();
+      }
+      stickyObserver = new IntersectionObserver(function (entries) {
+        heroBuyInView = Boolean(entries[0] && entries[0].isIntersecting);
+        updateStickyBar();
+      }, { threshold: 0.35 });
+      stickyObserver.observe(heroBuy);
     }
 
     function applyCheckout(state) {
@@ -662,7 +922,9 @@
       if (state.enabled) {
         root.hidden = false;
         setBuyButtonsEnabled(true);
+        setOfferUiVisible(true);
         updatePayLink();
+        updateDirectBuyLinks();
         var colourLinks = root.querySelectorAll("[data-checkout-pay-colour]");
         for (var i = 0; i < colourLinks.length; i++) {
           var colour = colourLinks[i].getAttribute("data-checkout-pay-colour");
@@ -672,6 +934,7 @@
         closeCheckout();
         root.hidden = true;
         setBuyButtonsEnabled(false);
+        setOfferUiVisible(false);
       }
     }
 
@@ -702,7 +965,26 @@
       return dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
     }
 
+    function handleStickyBuy(trigger) {
+      var heroBuy = document.getElementById("hero-buy");
+      if (heroBuy && !heroBuy.hidden) {
+        heroBuy.scrollIntoView({ behavior: "smooth", block: "center" });
+        var buy = heroBuy.querySelector("[data-checkout-direct-buy]");
+        if (buy && typeof buy.focus === "function") {
+          buy.focus();
+        }
+        return;
+      }
+      openCheckout(trigger);
+    }
+
     document.addEventListener("click", function (event) {
+      var stickyBuy = event.target.closest("[data-sticky-buy]");
+      if (stickyBuy) {
+        event.preventDefault();
+        handleStickyBuy(stickyBuy);
+        return;
+      }
       var openTrigger = event.target.closest("[data-checkout-open]");
       if (openTrigger) {
         event.preventDefault();
@@ -742,12 +1024,16 @@
       }
     });
 
-    dialog.addEventListener("change", function (event) {
-      if (event.target && event.target.name === "stripe-checkout-colour") {
-        selectedColour = event.target.value === "dark_brown" ? "dark_brown" : "blue";
-        updatePayLink();
+    document.addEventListener("change", function (event) {
+      if (!event.target) {
+        return;
+      }
+      if (event.target.name === "stripe-checkout-colour" || event.target.hasAttribute("data-checkout-offer-colour")) {
+        setSelectedColour(event.target.value);
       }
     });
+
+    window.addEventListener("resize", updateStickyBar);
 
     function applySandboxPreview() {
       if (!previewApi || typeof previewApi.sandboxPreviewState !== "function") {
@@ -775,6 +1061,8 @@
       getConfig: function () { return config; },
       isPreviewLocked: function () { return previewLocked; },
     };
+
+    observeHeroBuy();
 
     if (
       previewApi &&
