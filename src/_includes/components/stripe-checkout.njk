@@ -29,6 +29,8 @@
     <p class="stripe-checkout-postage">
       + £3.95 UK Tracked 48 postage · Royal Mail, 2–3 business days · UK delivery only · qty 1–10
     </p>
+    {% set purchaseNotesVariant = "modal" %}
+    {% include "components/purchase-notes.njk" %}
 
     <p
       id="stripeCheckoutTestBadge"

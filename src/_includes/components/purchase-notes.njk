@@ -1,0 +1,11 @@
+{% if purchaseNotesVariant == "sticky" %}
+<p class="purchase-notes purchase-notes--sticky">
+  1.2 m lead. Ball not included. 14-day returns.
+  <a href="/terms/">Terms</a>
+</p>
+{% else %}
+<p class="purchase-notes{% if purchaseNotesVariant %} purchase-notes--{{ purchaseNotesVariant }}{% endif %}">
+  Lead length: 1.2 m. Tennis ball not included. Direct launchlead.uk orders can be cancelled or returned within 14 days of delivery.
+  <a href="/terms/">Terms &amp; Conditions</a>
+</p>
+{% endif %}

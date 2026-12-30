@@ -672,10 +672,50 @@ describe("thank-you page", () => {
         assert.equal(sitemap.includes("https://www.launchlead.uk/"), true);
         assert.equal(sitemap.includes("https://www.launchlead.uk/about/"), true);
         assert.equal(sitemap.includes("https://www.launchlead.uk/unleash/"), true);
+        assert.equal(sitemap.includes("https://www.launchlead.uk/terms/"), true);
 
         const home = readHomeHtml();
         assert.equal(home.includes('name="robots" content="noindex"'), false);
         assert.equal(resolveCheckout({}).enabled, false);
         assertAmazonOnly(home);
+    });
+});
+
+describe("returns information and terms page", () => {
+    it("shows product details and cancellation info before purchase, and publishes /terms/", () => {
+        const result = runBuildProd();
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+
+        const home = readHomeHtml();
+        assert.match(home, /Lead length: 1\.2 m\. Tennis ball not included\./);
+        assert.match(home, /1\.2 m lead\. Ball not included\. 14-day returns\./);
+        assert.match(home, /cancelled or returned within 14 days of delivery/);
+        assert.match(home, /href="\/terms\/"/);
+        assert.match(home, /\+ £3\.95 UK Tracked 48 delivery\. Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48\. UK delivery only\./);
+        assert.equal(home.includes("£18.94"), false);
+        assert.match(home, /href="\/terms"/);
+        assert.equal(resolveCheckout({}).enabled, false);
+        assertAmazonOnly(home);
+
+        const termsPath = path.join(SITE, "terms", "index.html");
+        assert.equal(fs.existsSync(termsPath), true);
+        const terms = fs.readFileSync(termsPath, "utf8");
+        assert.match(terms, /rel="canonical" href="https:\/\/www\.launchlead\.uk\/terms\/"/);
+        assert.equal(terms.includes('name="robots" content="noindex"'), false);
+        assert.match(terms, /Consumer Contracts Regulations/);
+        assert.match(terms, /within 14 days of delivery/);
+        assert.match(terms, /mailto:support@launchlead\.uk/);
+        assert.match(terms, /unused and in its original condition/);
+        assert.match(terms, /Contact us to arrange your return/);
+        assert.match(terms, /30-day short-term right to reject/);
+        assert.match(terms, /Consumer Rights Act/);
+        assert.match(terms, /Amazon's returns policy/);
+        assert.match(terms, /tennis ball is not included/);
+        assert.match(terms, /1\.2 m/);
+        assert.equal(/return postage|you pay|customer pays|we pay/i.test(terms), false);
+        assert.equal(terms.includes("patented"), false);
+
+        const sitemap = fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8");
+        assert.equal(sitemap.includes("https://www.launchlead.uk/terms/"), true);
     });
 });
