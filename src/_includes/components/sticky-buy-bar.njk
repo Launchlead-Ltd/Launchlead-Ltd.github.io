@@ -6,10 +6,14 @@
   aria-label="Buy LaunchLead"
   {% if not checkout.enabled %}hidden{% endif %}
 >
-  <p class="sticky-buy-bar__price">
-    <span class="sticky-buy-bar__amount">£14.99</span>
-    <s class="sticky-buy-bar__rrp"><span class="visually-hidden">Regular price </span>£19.99</s>
-  </p>
+  <div class="sticky-buy-bar__info">
+    <p class="sticky-buy-bar__price">
+      <span class="sticky-buy-bar__amount">£14.99</span>
+      <s class="sticky-buy-bar__rrp"><span class="visually-hidden">Regular price </span>£19.99</s>
+    </p>
+    {% set purchaseNotesVariant = "sticky" %}
+    {% include "components/purchase-notes.njk" %}
+  </div>
   <button
     type="button"
     class="sticky-buy-bar__buy gradient"
