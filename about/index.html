@@ -126,7 +126,14 @@
       </a>
     </div>
   </div>
-  
+  <div
+  id="stripeTestBanner"
+  role="status"
+  class="stripe-test-banner"
+  hidden
+>
+  Test mode: Stripe checkout is using a test Payment Link. No live payment is taken.
+</div>
 
 
 </nav>
@@ -332,6 +339,101 @@
 </footer>
 
     
+<div
+  id="stripe-checkout"
+  class="stripe-checkout-root"
+  hidden
+>
+  <div class="stripe-checkout-backdrop" data-checkout-close tabindex="-1"></div>
+  <div
+    id="stripeCheckoutDialog"
+    class="stripe-checkout-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="stripeCheckoutTitle"
+    aria-describedby="stripeCheckoutPrice"
+  >
+    <div class="stripe-checkout-dialog__header">
+      <h2 id="stripeCheckoutTitle" class="stripe-checkout-dialog__title">Choose your LaunchLead</h2>
+      <button type="button" class="stripe-checkout-close" data-checkout-close aria-label="Close colour selection">
+        Close
+      </button>
+    </div>
+
+    <p id="stripeCheckoutPrice" class="stripe-checkout-price">
+      <span class="stripe-checkout-price__offer">£14.99</span>
+      <span class="stripe-checkout-price__label">launch offer</span>
+      <s class="stripe-checkout-price__rrp">£19.99</s>
+      <span class="stripe-checkout-price__rrp-label">RRP</span>
+    </p>
+    <p class="stripe-checkout-postage">
+      + £3.95 UK Tracked 48 postage · Royal Mail, 2–3 business days · UK delivery only · qty 1–10
+    </p>
+
+    <p
+      id="stripeCheckoutTestBadge"
+      class="stripe-checkout-test-badge"
+      hidden
+    >
+      Test mode
+    </p>
+
+    <div class="stripe-checkout-js-only">
+      <fieldset class="stripe-checkout-colours">
+        <legend>Colour</legend>
+        <label class="stripe-checkout-colour">
+          <input type="radio" name="stripe-checkout-colour" value="blue" checked data-checkout-colour="blue">
+          <span class="stripe-checkout-swatch stripe-checkout-swatch--blue" aria-hidden="true"></span>
+          <span>Blue</span>
+        </label>
+        <label class="stripe-checkout-colour">
+          <input type="radio" name="stripe-checkout-colour" value="dark_brown" data-checkout-colour="dark_brown">
+          <span class="stripe-checkout-swatch stripe-checkout-swatch--dark-brown" aria-hidden="true"></span>
+          <span>Dark Brown</span>
+        </label>
+      </fieldset>
+
+      <a
+        id="stripeCheckoutPay"
+        class="stripe-checkout-pay gradient"
+        href="#"
+        
+      >
+        Continue to Stripe
+      </a>
+    </div>
+
+    <noscript>
+      <div class="stripe-checkout-nojs">
+        <p>JavaScript is off. Choose a colour to continue to Stripe:</p>
+        <a
+          class="stripe-checkout-pay gradient"
+          data-checkout-pay-colour="blue"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Buy Blue
+        </a>
+        <a
+          class="stripe-checkout-pay gradient"
+          data-checkout-pay-colour="dark_brown"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Buy Dark Brown
+        </a>
+      </div>
+    </noscript>
+
+    <p class="stripe-checkout-amazon">
+      Or buy on
+      <a data-checkout-amazon href="https://www.amazon.co.uk/dp/B0B5S2DHV3?th=1">Amazon UK</a>
+    </p>
+  </div>
+</div>
+
 
 
     <script>
@@ -447,7 +549,217 @@
       }
 
     </script>
+    <script src="/js/checkout-preview.js"></script>
     
+<script>
+  (function () {
+    var config = {"enabled":false,"mode":"off","links":{"blue":"","dark_brown":""},"defaults":null,"sandboxPreview":{"blue":"https://buy.stripe.com/test_dRm7sN3wReM4d2O4alfMA00","dark_brown":"https://buy.stripe.com/test_6oUcN75EZ0VefaWayJfMA01"},"amazonUrl":"https://www.amazon.co.uk/dp/B0B5S2DHV3?th=1","colours":["blue","dark_brown"]};
+    var root = document.getElementById("stripe-checkout");
+    var dialog = document.getElementById("stripeCheckoutDialog");
+    var payLink = document.getElementById("stripeCheckoutPay");
+    var testBadge = document.getElementById("stripeCheckoutTestBadge");
+    var lastTrigger = null;
+    var selectedColour = "blue";
+    var previewLocked = false;
+    var previewApi = window.LaunchLeadCheckoutPreview;
+
+    if (!root || !dialog) {
+      return;
+    }
+
+    document.documentElement.classList.add("stripe-checkout-js");
+
+    function currentLinks() {
+      return config.links || { blue: "", dark_brown: "" };
+    }
+
+    function updatePayLink() {
+      if (!payLink) {
+        return;
+      }
+      var links = currentLinks();
+      var href = links[selectedColour] || links.blue || "#";
+      payLink.setAttribute("href", href);
+      payLink.setAttribute("target", "_blank");
+      payLink.setAttribute("rel", "noopener noreferrer");
+    }
+
+    function setBuyButtonsEnabled(enabled) {
+      var buttons = document.querySelectorAll("[data-checkout-buy]");
+      for (var i = 0; i < buttons.length; i++) {
+        if (enabled) {
+          buttons[i].setAttribute("href", "#stripe-checkout");
+          buttons[i].setAttribute("data-checkout-open", "true");
+          buttons[i].removeAttribute("data-checkout-link");
+        } else {
+          buttons[i].setAttribute("href", config.amazonUrl);
+          buttons[i].removeAttribute("data-checkout-open");
+          buttons[i].setAttribute("data-checkout-link", "");
+        }
+      }
+    }
+
+    function applyCheckout(state) {
+      config.enabled = Boolean(state.enabled);
+      config.mode = state.enabled ? state.mode : "off";
+      config.links = state.enabled ? state.links : { blue: "", dark_brown: "" };
+
+      var banner = document.getElementById("stripeTestBanner");
+      var showTestBanner = Boolean(state.showTestBanner);
+      if (banner) {
+        banner.hidden = !showTestBanner;
+      }
+      if (showTestBanner) {
+        document.body.classList.add("has-stripe-test-banner");
+      } else {
+        document.body.classList.remove("has-stripe-test-banner");
+      }
+      if (testBadge) {
+        testBadge.hidden = !(state.enabled && state.mode === "test");
+      }
+
+      if (state.enabled) {
+        root.hidden = false;
+        setBuyButtonsEnabled(true);
+        updatePayLink();
+        var colourLinks = root.querySelectorAll("[data-checkout-pay-colour]");
+        for (var i = 0; i < colourLinks.length; i++) {
+          var colour = colourLinks[i].getAttribute("data-checkout-pay-colour");
+          colourLinks[i].setAttribute("href", config.links[colour] || "#");
+        }
+      } else {
+        closeCheckout();
+        root.hidden = true;
+        setBuyButtonsEnabled(false);
+      }
+    }
+
+    function openCheckout(trigger) {
+      if (!config.enabled) {
+        return;
+      }
+      lastTrigger = trigger || document.activeElement;
+      root.hidden = false;
+      root.classList.add("is-open");
+      document.body.classList.add("stripe-checkout-open");
+      updatePayLink();
+      var selected = dialog.querySelector('input[name="stripe-checkout-colour"]:checked') || dialog.querySelector("[data-checkout-close]");
+      if (selected && typeof selected.focus === "function") {
+        selected.focus();
+      }
+    }
+
+    function closeCheckout() {
+      root.classList.remove("is-open");
+      document.body.classList.remove("stripe-checkout-open");
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+    }
+
+    function focusableElements() {
+      return dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    }
+
+    document.addEventListener("click", function (event) {
+      var openTrigger = event.target.closest("[data-checkout-open]");
+      if (openTrigger) {
+        event.preventDefault();
+        openCheckout(openTrigger);
+        return;
+      }
+      if (event.target.closest("[data-checkout-close]")) {
+        event.preventDefault();
+        closeCheckout();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (!root.classList.contains("is-open")) {
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeCheckout();
+        return;
+      }
+      if (event.key !== "Tab") {
+        return;
+      }
+      var nodes = focusableElements();
+      if (!nodes.length) {
+        return;
+      }
+      var first = nodes[0];
+      var last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    dialog.addEventListener("change", function (event) {
+      if (event.target && event.target.name === "stripe-checkout-colour") {
+        selectedColour = event.target.value === "dark_brown" ? "dark_brown" : "blue";
+        updatePayLink();
+      }
+    });
+
+    function applySandboxPreview() {
+      if (!previewApi || typeof previewApi.sandboxPreviewState !== "function") {
+        return false;
+      }
+      var state = previewApi.sandboxPreviewState();
+      if (!state) {
+        return false;
+      }
+      previewLocked = true;
+      applyCheckout(state);
+      if (typeof previewApi.persistPreviewQuery === "function") {
+        previewApi.persistPreviewQuery(document, window.location);
+      }
+      return true;
+    }
+
+    window.LaunchLeadCheckout = {
+      applyCheckout: function (state) {
+        if (previewLocked) {
+          return;
+        }
+        applyCheckout(state);
+      },
+      getConfig: function () { return config; },
+      isPreviewLocked: function () { return previewLocked; },
+    };
+
+    if (
+      previewApi &&
+      typeof previewApi.isCheckoutTestPreview === "function" &&
+      previewApi.isCheckoutTestPreview(window.location.search) &&
+      applySandboxPreview()
+    ) {
+      if (window.location.hash === "#stripe-checkout") {
+        openCheckout();
+      }
+    } else if (config.enabled) {
+      applyCheckout({
+        enabled: true,
+        mode: config.mode,
+        links: config.links,
+        showTestBanner: config.mode === "test",
+      });
+      if (window.location.hash === "#stripe-checkout") {
+        openCheckout();
+      }
+    } else {
+      applyCheckout({ enabled: false, showTestBanner: false });
+    }
+  })();
+</script>
+
 
     
 
