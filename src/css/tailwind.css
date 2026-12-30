@@ -6,6 +6,7 @@
    navy page, white sections, and the orange call-to-action gradient. */
 a:focus-visible,
 button:focus-visible,
+input:focus-visible,
 iframe:focus {
   outline: 3px solid #ffad00;
   outline-offset: 2px;
@@ -14,13 +15,35 @@ iframe:focus {
   transition: none;
 }
 
+.checkout-offer__colour:has(input:focus-visible),
+.stripe-checkout-colour:has(input:focus-visible) {
+  outline: 3px solid #ffad00;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #001464;
+}
+
 @media (forced-colors: active) {
   a:focus-visible,
   button:focus-visible,
-  iframe:focus {
+  input:focus-visible,
+  iframe:focus,
+  .checkout-offer__colour:has(input:focus-visible),
+  .stripe-checkout-colour:has(input:focus-visible) {
     outline: 3px solid CanvasText;
     box-shadow: none;
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .stripe-test-banner {
@@ -193,7 +216,7 @@ iframe:focus {
   margin: 0.35rem 0.5rem 0.35rem 0;
   padding: 0.9rem 1.6rem;
   border-radius: 9999px;
-  color: #fff;
+  color: #001464;
   font-weight: 700;
   text-decoration: none;
 }
@@ -360,6 +383,20 @@ picture {
   display: none !important;
 }
 
+/* ?checkout=test is applied on <html> before first paint so the Sandbox
+   price block and test banner do not shift the default layout afterwards. */
+html.checkout-test-preview .stripe-test-banner[hidden] {
+  display: block !important;
+}
+
+html.checkout-test-preview .checkout-offer[hidden] {
+  display: block !important;
+}
+
+html.checkout-test-preview .checkout-offer-repeat:has(.checkout-offer[hidden]) {
+  display: block !important;
+}
+
 .checkout-offer {
   width: 100%;
   max-width: 26rem;
@@ -482,7 +519,7 @@ picture {
   width: 100%;
   padding: 0.9rem 1.4rem;
   border-radius: 9999px;
-  color: #fff;
+  color: #001464;
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -536,7 +573,7 @@ body.checkout-enabled .sticky-buy-bar:not([hidden]) {
   padding: 0.8rem 1.35rem;
   border: 0;
   border-radius: 9999px;
-  color: #fff;
+  color: #001464;
   font-weight: 700;
   cursor: pointer;
 }

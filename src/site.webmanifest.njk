@@ -1,0 +1,25 @@
+---
+permalink: /site.webmanifest
+eleventyExcludeFromCollections: true
+---
+{
+  "name": "LaunchLead",
+  "short_name": "LaunchLead",
+  "description": {{ site.defaultDescription | dump | safe }},
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "{{ site.themeColor }}",
+  "theme_color": "{{ site.themeColor }}",
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -574,3 +574,59 @@ describe("production build", () => {
         assert.match(home, /Our patent pending design allows for the ball to be thrown up to 50 meters/);
     });
 });
+
+function readJsonLd(html) {
+    const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(match, "expected Product JSON-LD");
+    return JSON.parse(match[1]);
+}
+
+describe("SEO, share assets, and checkout structured data", () => {
+    it("emits Product JSON-LD without offers when checkout is OFF", () => {
+        const result = runBuildProd();
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        const home = readHomeHtml();
+        const product = readJsonLd(home);
+        assert.equal(product["@type"], "Product");
+        assert.equal(product.name, "LaunchLead");
+        assert.equal(product.brand.name, "LaunchLead");
+        assert.equal(typeof product.description, "string");
+        assert.equal(product.description.includes("patented"), false);
+        assert.equal(Object.prototype.hasOwnProperty.call(product, "offers"), false);
+        assert.equal(JSON.stringify(product).includes("14.99"), false);
+        assert.equal(JSON.stringify(product).includes("3.95"), false);
+        assert.match(home, /rel="canonical" href="https:\/\/www\.launchlead\.uk\/"/);
+        assert.match(home, /property="og:image" content="https:\/\/www\.launchlead\.uk\/img\/og-share\.jpg"/);
+        assert.match(home, /name="twitter:card" content="summary_large_image"/);
+        assert.match(home, /rel="manifest" href="\/site\.webmanifest"/);
+        assert.match(home, /rel="preload"[^>]*hero-banner-product-400w\.avif/);
+        assert.match(home, /checkout-test-preview/);
+        assert.equal(fs.existsSync(path.join(SITE, "img", "og-share.jpg")), true);
+        assert.equal(fs.existsSync(path.join(SITE, "apple-touch-icon.png")), true);
+        assert.equal(fs.existsSync(path.join(SITE, "site.webmanifest")), true);
+        assert.equal(fs.existsSync(path.join(SITE, "robots.txt")), true);
+        assert.equal(fs.existsSync(path.join(SITE, "sitemap.xml")), true);
+        const about = fs.readFileSync(path.join(SITE, "about", "index.html"), "utf8");
+        assert.equal(about.includes("application/ld+json"), false);
+        const sticky = home.match(/<button[^>]*data-sticky-buy[^>]*>[\s\S]*?<\/button>/);
+        assert.ok(sticky);
+        assert.equal(sticky[0].includes("aria-label"), false);
+        assert.match(sticky[0], />\s*Buy now\s*</);
+    });
+
+    it("includes £14.99 GBP offers only when checkout is enabled at build time", () => {
+        const result = runBuildProd({
+            STRIPE_CHECKOUT_ENABLED: "true",
+            STRIPE_CHECKOUT_MODE: "test",
+        });
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        const product = readJsonLd(readHomeHtml());
+        assert.equal(product.offers.price, "14.99");
+        assert.equal(product.offers.priceCurrency, "GBP");
+        assert.equal(product.offers.availability, "https://schema.org/InStock");
+        assert.equal(product.offers.shippingDetails.shippingRate.value, "3.95");
+        assert.equal(product.offers.shippingDetails.shippingRate.currency, "GBP");
+        assert.equal(product.offers.shippingDetails.shippingDestination.addressCountry, "GB");
+        assert.equal(product.description.includes("patented"), false);
+    });
+});
