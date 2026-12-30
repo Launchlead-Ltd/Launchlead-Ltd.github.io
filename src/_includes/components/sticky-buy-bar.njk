@@ -1,0 +1,19 @@
+<div
+  id="sticky-buy-bar"
+  class="sticky-buy-bar"
+  data-checkout-offer
+  {% if not checkout.enabled %}hidden{% endif %}
+>
+  <p class="sticky-buy-bar__price">
+    <span class="sticky-buy-bar__amount">£14.99</span>
+    <s class="sticky-buy-bar__rrp">£19.99</s>
+  </p>
+  <button
+    type="button"
+    class="sticky-buy-bar__buy gradient"
+    data-sticky-buy
+    aria-label="Buy LaunchLead for £14.99"
+  >
+    Buy now
+  </button>
+</div>

@@ -35,13 +35,14 @@
     </style>
   </head>
 
-  <body class="leading-normal tracking-normal text-white text-opacity-80 h-14 bg-gradient-to-r to-launchlead-gradient-to from-launchlead-gradient-from{% if checkout.showTestBanner %} has-stripe-test-banner{% endif %}" style="font-family: sans-serif;">
+  <body class="leading-normal tracking-normal text-white text-opacity-80 h-14 bg-gradient-to-r to-launchlead-gradient-to from-launchlead-gradient-from{% if checkout.showTestBanner %} has-stripe-test-banner{% endif %}{% if checkout.enabled %} checkout-enabled{% endif %}" style="font-family: sans-serif;">
     <a class="skip-link" href="#content">Skip to content</a>
     {% include "../components/navigation.njk" %}
       <main id="content" tabindex="-1">
         {{ content | safe }}
       </main>
      {% include "../components/footer.njk" %}
+    {% include "../components/sticky-buy-bar.njk" %}
     {% include "../components/stripe-checkout.njk" %}
 
     <script>

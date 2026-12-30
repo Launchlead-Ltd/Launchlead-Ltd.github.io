@@ -65,6 +65,53 @@ function readSiteHtml() {
     return files.map((file) => fs.readFileSync(file, "utf8")).join("\n");
 }
 
+function readHomeHtml() {
+    return fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+}
+
+function tagForId(html, id) {
+    const match = html.match(new RegExp(`<[^>]*\\sid="${id}"[^>]*>`));
+    assert.ok(match, `expected element #${id}`);
+    return match[0];
+}
+
+function assertOfferHidden(html) {
+    const home = html.includes('id="hero-buy"') ? html : readHomeHtml();
+    assert.match(tagForId(home, "hero-buy"), /\shidden(\s|>)/);
+    assert.match(tagForId(home, "repeat-buy"), /\shidden(\s|>)/);
+    assert.match(tagForId(html, "sticky-buy-bar"), /\shidden(\s|>)/);
+    assert.equal(/<body[^>]*checkout-enabled/.test(html), false);
+}
+
+function assertOfferVisible(html, mode) {
+    const home = readHomeHtml();
+    const links = PAYMENT_LINKS[mode];
+    assert.equal(/\shidden(\s|>)/.test(tagForId(home, "hero-buy")), false);
+    assert.equal(/\shidden(\s|>)/.test(tagForId(home, "repeat-buy")), false);
+    assert.equal(/\shidden(\s|>)/.test(tagForId(home, "sticky-buy-bar")), false);
+    assert.match(html, /<body[^>]*checkout-enabled/);
+    assert.match(home, /£14\.99/);
+    assert.match(home, /£19\.99/);
+    assert.match(home, /Launch sale/);
+    assert.match(home, /\+ £3\.95 UK Tracked 48 delivery \(2–3 working days\)/);
+    assert.match(home, /Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48\. UK delivery only\./);
+    assert.equal((home.match(/checkout-offer__dispatch/g) || []).length, 2);
+    assert.equal(home.includes("checkout-offer__uk-only"), false);
+    assert.match(home, /almost black/);
+    assert.match(home, /data-checkout-direct-buy/);
+    assert.match(home, new RegExp(`data-checkout-direct-buy[\\s\\S]*href="${links.blue}"|href="${links.blue}"[\\s\\S]*data-checkout-direct-buy`));
+    assert.equal(home.includes(links.blue), true);
+    assert.equal(home.includes(links.dark_brown), true);
+    assert.equal(/collection|pickup|pick-up|pick up/i.test(home), false);
+    if (mode === "test") {
+        assert.equal(home.includes(PAYMENT_LINKS.live.blue), false);
+        assert.equal(home.includes(PAYMENT_LINKS.live.dark_brown), false);
+    } else {
+        assert.equal(home.includes(PAYMENT_LINKS.live.blue), true);
+        assert.equal(home.includes(PAYMENT_LINKS.live.dark_brown), true);
+    }
+}
+
 function assertAmazonOnly(html) {
     assert.match(html, /https:\/\/www\.amazon\.co\.uk\/dp\/B0B5S2DHV3\?th=1/);
     assert.equal(html.includes(PAYMENT_LINKS.live.blue), false);
@@ -82,6 +129,7 @@ function assertAmazonOnly(html) {
     assert.match(html, /\/js\/checkout-preview\.js/);
     assert.equal(html.includes(PAYMENT_LINKS.test.blue), true);
     assert.equal(html.includes(PAYMENT_LINKS.test.dark_brown), true);
+    assertOfferHidden(html);
 }
 
 function assertColourCheckout(html, mode) {
@@ -91,7 +139,7 @@ function assertColourCheckout(html, mode) {
     assert.match(html, /id="stripe-checkout"/);
     assert.match(html, /Choose your LaunchLead/);
     assert.match(html, />Blue</);
-    assert.match(html, />Dark Brown</);
+    assert.match(html, /Dark Brown/);
     assert.match(html, /£14\.99/);
     assert.match(html, /£19\.99/);
     assert.match(html, /£3\.95 UK Tracked 48 postage/);
@@ -111,6 +159,7 @@ function assertColourCheckout(html, mode) {
         assert.equal(html.includes(PAYMENT_LINKS.live.blue), true);
         assert.equal(html.includes(PAYMENT_LINKS.live.dark_brown), true);
     }
+    assertOfferVisible(html, mode);
 }
 
 describe("built-in Payment Links", () => {
@@ -441,6 +490,21 @@ describe("Eleventy HTML output", () => {
         assert.match(html, /hidden/);
         assert.equal((html.match(/data-checkout-link/g) || []).length >= 3, true);
         assert.equal(html.includes("href=\"#stripe-checkout\""), false);
+        assertOfferHidden(html);
+    });
+
+    it("keeps default-OFF homepage offer markup hidden and free of live Payment Links", () => {
+        const result = runEleventy();
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        const home = readHomeHtml();
+        assertOfferHidden(home);
+        assert.match(home, /id="hero-buy"/);
+        assert.match(home, /id="repeat-buy"/);
+        assert.match(home, /id="sticky-buy-bar"/);
+        assert.match(home, /data-checkout-direct-buy/);
+        assert.equal(home.includes(PAYMENT_LINKS.live.blue), false);
+        assert.equal(home.includes(PAYMENT_LINKS.live.dark_brown), false);
+        assert.match(home, /href="#"/);
     });
 });
 
