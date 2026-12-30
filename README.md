@@ -21,7 +21,7 @@ Checkout stays **off** by default. Buy buttons keep the existing Amazon UK URL:
 
 `https://www.amazon.co.uk/dp/B0B5S2DHV3?th=1`
 
-When checkout is on, the homepage shows the launch price next to the product image, an inline Blue / Dark Brown choice, and a Buy now button that opens the matching Stripe Payment Link. Other **Buy now** buttons still open the colour picker. A sticky buy bar appears on small screens, and the price block is repeated further down the homepage. In-stock colours are Blue and Dark Brown only. The launch offer is **£14.99** (from **£19.99** RRP) plus **£3.95 UK Tracked 48** delivery. Price blocks note: Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48. UK delivery only.
+When checkout is on, the homepage shows the launch price next to the product image, an inline Blue / Dark Brown choice, and a Buy now button that opens the matching Stripe Payment Link. Other **Buy now** buttons still open the colour picker. A sticky buy bar appears on small screens, and the price block is repeated further down the homepage. In-stock colours are Blue and Dark Brown only. The launch offer is **£14.99** (from **£19.99** RRP) plus **£3.95 P&P (UK Tracked 48)**, with a **Total £18.94 delivered** shown in the buy area. Price blocks note: Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48. UK delivery only.
 
 A Stripe-hosted Payment Link needs no backend and no secret keys. **Never commit Stripe API keys or secrets.** Payment Link URLs are public.
 

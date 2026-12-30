@@ -1,0 +1,11 @@
+{# Prominent postage and delivered total for every buy surface.
+   postageVariant: offer | modal | sticky #}
+<div class="postage-summary{% if postageVariant %} postage-summary--{{ postageVariant }}{% endif %}">
+  <p class="postage-summary__pp">+ £3.95 P&amp;P (UK Tracked 48)</p>
+  <p class="postage-summary__total">Total £18.94 delivered</p>
+  {% if postageVariant == "modal" %}
+  <p class="postage-summary__dispatch">Royal Mail Tracked 48, 2–3 business days. UK delivery only. qty 1–10.</p>
+  {% elif postageVariant != "sticky" %}
+  <p class="postage-summary__dispatch checkout-offer__dispatch">Dispatched within 1–2 working days, then 2–3 working days by Royal Mail Tracked 48. UK delivery only.</p>
+  {% endif %}
+</div>
