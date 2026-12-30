@@ -17,6 +17,7 @@
     "serve": "eleventy --serve",
     "tw": "concurrently \"npm run s\" \"npm run bw\"",
     "bw": "tailwindcss -i ./src/css/tailwind.css -o ./_site/css/style.css --watch",
+    "build": "npm run build:prod",
     "build:prod": "rm -rf _site && eleventy && tailwindcss -i ./src/css/tailwind.css -o ./_site/css/style.css --minify"
   },
   "repository": {

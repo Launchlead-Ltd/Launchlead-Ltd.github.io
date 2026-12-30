@@ -1,0 +1,96 @@
+{% if checkout.showCheckoutUi %}
+<div
+  id="stripe-checkout"
+  class="stripe-checkout-root"
+  {% if not checkout.enabled %}hidden{% endif %}
+>
+  <div class="stripe-checkout-backdrop" data-checkout-close tabindex="-1"></div>
+  <div
+    id="stripeCheckoutDialog"
+    class="stripe-checkout-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="stripeCheckoutTitle"
+    aria-describedby="stripeCheckoutPrice"
+  >
+    <div class="stripe-checkout-dialog__header">
+      <h2 id="stripeCheckoutTitle" class="stripe-checkout-dialog__title">Choose your LaunchLead</h2>
+      <button type="button" class="stripe-checkout-close" data-checkout-close aria-label="Close colour selection">
+        Close
+      </button>
+    </div>
+
+    <p id="stripeCheckoutPrice" class="stripe-checkout-price">
+      <span class="stripe-checkout-price__offer">£14.99</span>
+      <span class="stripe-checkout-price__label">launch offer</span>
+      <s class="stripe-checkout-price__rrp">£19.99</s>
+      <span class="stripe-checkout-price__rrp-label">RRP</span>
+    </p>
+    <p class="stripe-checkout-postage">
+      + £3.95 UK Tracked 48 postage · Royal Mail, 2–3 business days · UK delivery only · qty 1–10
+    </p>
+
+    <p
+      id="stripeCheckoutTestBadge"
+      class="stripe-checkout-test-badge"
+      {% if checkout.mode != "test" %}hidden{% endif %}
+    >
+      Test mode
+    </p>
+
+    <div class="stripe-checkout-js-only">
+      <fieldset class="stripe-checkout-colours">
+        <legend>Colour</legend>
+        <label class="stripe-checkout-colour">
+          <input type="radio" name="stripe-checkout-colour" value="blue" checked data-checkout-colour="blue">
+          <span class="stripe-checkout-swatch stripe-checkout-swatch--blue" aria-hidden="true"></span>
+          <span>Blue</span>
+        </label>
+        <label class="stripe-checkout-colour">
+          <input type="radio" name="stripe-checkout-colour" value="dark_brown" data-checkout-colour="dark_brown">
+          <span class="stripe-checkout-swatch stripe-checkout-swatch--dark-brown" aria-hidden="true"></span>
+          <span>Dark Brown</span>
+        </label>
+      </fieldset>
+
+      <a
+        id="stripeCheckoutPay"
+        class="stripe-checkout-pay gradient"
+        href="{{ checkout.links.blue or '#' }}"
+        {% if checkout.enabled %}target="_blank" rel="noopener noreferrer"{% endif %}
+      >
+        Continue to Stripe
+      </a>
+    </div>
+
+    <noscript>
+      <div class="stripe-checkout-nojs">
+        <p>JavaScript is off. Choose a colour to continue to Stripe:</p>
+        <a
+          class="stripe-checkout-pay gradient"
+          data-checkout-pay-colour="blue"
+          href="{{ checkout.links.blue or '#' }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Buy Blue
+        </a>
+        <a
+          class="stripe-checkout-pay gradient"
+          data-checkout-pay-colour="dark_brown"
+          href="{{ checkout.links.dark_brown or '#' }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Buy Dark Brown
+        </a>
+      </div>
+    </noscript>
+
+    <p class="stripe-checkout-amazon">
+      Or buy on
+      <a data-checkout-amazon href="{{ checkout.amazonUrl }}">Amazon UK</a>
+    </p>
+  </div>
+</div>
+{% endif %}

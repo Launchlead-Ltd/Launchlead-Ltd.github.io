@@ -28,6 +28,8 @@ jobs:
           STRIPE_CHECKOUT_ENABLED: ${{ vars.STRIPE_CHECKOUT_ENABLED }}
           STRIPE_CHECKOUT_MODE: ${{ vars.STRIPE_CHECKOUT_MODE }}
           STRIPE_PAYMENT_LINK_URL: ${{ vars.STRIPE_PAYMENT_LINK_URL }}
+          STRIPE_PAYMENT_LINK_BLUE_URL: ${{ vars.STRIPE_PAYMENT_LINK_BLUE_URL }}
+          STRIPE_PAYMENT_LINK_DARK_BROWN_URL: ${{ vars.STRIPE_PAYMENT_LINK_DARK_BROWN_URL }}
           STRIPE_FLAG_URL: ${{ vars.STRIPE_FLAG_URL }}
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4

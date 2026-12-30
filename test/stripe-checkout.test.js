@@ -7,6 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {
     AMAZON_UK_URL,
+    PAYMENT_LINKS,
     resolveCheckout,
     parseRuntimeFlag,
     validatePaymentLinkUrl,
@@ -22,6 +23,8 @@ const STRIPE_ENV_KEYS = [
     "STRIPE_CHECKOUT_ENABLED",
     "STRIPE_CHECKOUT_MODE",
     "STRIPE_PAYMENT_LINK_URL",
+    "STRIPE_PAYMENT_LINK_BLUE_URL",
+    "STRIPE_PAYMENT_LINK_DARK_BROWN_URL",
     "STRIPE_FLAG_URL",
 ];
 
@@ -63,10 +66,53 @@ function assertAmazonOnly(html) {
     assert.equal(html.includes("buy.stripe.com"), false);
     assert.equal(html.includes("js.stripe.com"), false);
     assert.equal(html.includes("stripeTestBanner"), false);
+    assert.equal(html.includes("stripe-checkout"), false);
+    assert.equal(html.includes("Choose your LaunchLead"), false);
+    assert.equal(html.includes("Dark Brown"), false);
     assert.equal(html.includes("STRIPE_FLAG_URL"), false);
     assert.equal((html.match(/data-checkout-link/g) || []).length >= 3, true);
     assert.match(html, /id="navAction"/);
 }
+
+function assertColourCheckout(html, mode) {
+    const links = PAYMENT_LINKS[mode];
+    assert.equal(html.includes(links.blue), true);
+    assert.equal(html.includes(links.dark_brown), true);
+    assert.match(html, /id="stripe-checkout"/);
+    assert.match(html, /Choose your LaunchLead/);
+    assert.match(html, />Blue</);
+    assert.match(html, />Dark Brown</);
+    assert.match(html, /£14\.99/);
+    assert.match(html, /£19\.99/);
+    assert.match(html, /£3\.95 UK Tracked 48 postage/);
+    assert.match(html, /UK delivery only/);
+    assert.match(html, /Or buy on/);
+    assert.match(html, /Amazon UK/);
+    assert.match(html, /href="#stripe-checkout"/);
+    assert.equal((html.match(/data-checkout-open/g) || []).length >= 3, true);
+    if (mode === "test") {
+        assert.match(html, /id="stripeTestBanner"/);
+        assert.match(html, /Test mode/);
+        assert.equal(html.includes(PAYMENT_LINKS.live.blue), false);
+        assert.equal(html.includes(PAYMENT_LINKS.live.dark_brown), false);
+    } else {
+        assert.equal(html.includes("buy.stripe.com/test_"), false);
+        assert.equal(html.includes('id="stripeTestBanner"'), false);
+    }
+}
+
+describe("built-in Payment Links", () => {
+    it("stores the verified live and test URLs for Blue and Dark Brown", () => {
+        assert.equal(PAYMENT_LINKS.live.blue, "https://buy.stripe.com/dRm9AU5VH5if2QN0hs5Rm00");
+        assert.equal(PAYMENT_LINKS.live.dark_brown, "https://buy.stripe.com/eVqbJ2abXaCz62Z9S25Rm01");
+        assert.equal(PAYMENT_LINKS.test.blue, "https://buy.stripe.com/test_dRm7sN3wReM4d2O4alfMA00");
+        assert.equal(PAYMENT_LINKS.test.dark_brown, "https://buy.stripe.com/test_6oUcN75EZ0VefaWayJfMA01");
+        assert.equal(validatePaymentLinkUrl(PAYMENT_LINKS.live.blue, "live").ok, true);
+        assert.equal(validatePaymentLinkUrl(PAYMENT_LINKS.live.dark_brown, "live").ok, true);
+        assert.equal(validatePaymentLinkUrl(PAYMENT_LINKS.test.blue, "test").ok, true);
+        assert.equal(validatePaymentLinkUrl(PAYMENT_LINKS.test.dark_brown, "test").ok, true);
+    });
+});
 
 describe("build-time checkout resolution", () => {
     it("defaults OFF to the Amazon UK URL", () => {
@@ -75,6 +121,8 @@ describe("build-time checkout resolution", () => {
         assert.equal(checkout.url, AMAZON_UK_URL);
         assert.equal(checkout.showTestBanner, false);
         assert.equal(checkout.runtimeFlagUrl, "");
+        assert.equal(checkout.links.blue, "");
+        assert.equal(checkout.links.dark_brown, "");
     });
 
     it("treats any value other than exact true as OFF", () => {
@@ -85,28 +133,56 @@ describe("build-time checkout resolution", () => {
         }
     });
 
-    it("accepts a valid test Payment Link in test mode", () => {
+    it("uses built-in test Payment Links when checkout is enabled without URL env vars", () => {
         const checkout = resolveCheckout({
             STRIPE_CHECKOUT_ENABLED: "true",
-            STRIPE_PAYMENT_LINK_URL: TEST_LINK,
         });
         assert.equal(checkout.enabled, true);
         assert.equal(checkout.mode, "test");
-        assert.equal(checkout.url, TEST_LINK);
+        assert.equal(checkout.links.blue, PAYMENT_LINKS.test.blue);
+        assert.equal(checkout.links.dark_brown, PAYMENT_LINKS.test.dark_brown);
         assert.equal(checkout.showTestBanner, true);
     });
 
-    it("rejects missing, non-Stripe, or live URLs in test mode", () => {
-        assert.throws(
-            () => resolveCheckout({ STRIPE_CHECKOUT_ENABLED: "true" }),
-            /STRIPE_PAYMENT_LINK_URL is missing/
-        );
+    it("uses built-in live Payment Links in live mode", () => {
+        const checkout = resolveCheckout({
+            STRIPE_CHECKOUT_ENABLED: "true",
+            STRIPE_CHECKOUT_MODE: "live",
+        });
+        assert.equal(checkout.mode, "live");
+        assert.equal(checkout.links.blue, PAYMENT_LINKS.live.blue);
+        assert.equal(checkout.links.dark_brown, PAYMENT_LINKS.live.dark_brown);
+        assert.equal(checkout.showTestBanner, false);
+    });
+
+    it("lets per-colour env vars override the built-in defaults", () => {
+        const checkout = resolveCheckout({
+            STRIPE_CHECKOUT_ENABLED: "true",
+            STRIPE_CHECKOUT_MODE: "test",
+            STRIPE_PAYMENT_LINK_BLUE_URL: TEST_LINK,
+            STRIPE_PAYMENT_LINK_DARK_BROWN_URL: "https://buy.stripe.com/test_launchleadBrownExample",
+        });
+        assert.equal(checkout.links.blue, TEST_LINK);
+        assert.equal(checkout.links.dark_brown, "https://buy.stripe.com/test_launchleadBrownExample");
+    });
+
+    it("lets the legacy STRIPE_PAYMENT_LINK_URL override both colours", () => {
+        const checkout = resolveCheckout({
+            STRIPE_CHECKOUT_ENABLED: "true",
+            STRIPE_CHECKOUT_MODE: "live",
+            STRIPE_PAYMENT_LINK_URL: LIVE_LINK,
+        });
+        assert.equal(checkout.links.blue, LIVE_LINK);
+        assert.equal(checkout.links.dark_brown, LIVE_LINK);
+    });
+
+    it("rejects non-Stripe or mismatched test_/live override URLs", () => {
         assert.throws(
             () =>
                 resolveCheckout({
                     STRIPE_CHECKOUT_ENABLED: "true",
                     STRIPE_CHECKOUT_MODE: "test",
-                    STRIPE_PAYMENT_LINK_URL: "https://example.com/pay",
+                    STRIPE_PAYMENT_LINK_BLUE_URL: "https://example.com/pay",
                 }),
             /buy\.stripe\.com/
         );
@@ -119,40 +195,55 @@ describe("build-time checkout resolution", () => {
                 }),
             /test_/
         );
-    });
-
-    it("accepts live Payment Links and rejects test_ URLs in live mode", () => {
-        const checkout = resolveCheckout({
-            STRIPE_CHECKOUT_ENABLED: "true",
-            STRIPE_CHECKOUT_MODE: "live",
-            STRIPE_PAYMENT_LINK_URL: LIVE_LINK,
-        });
-        assert.equal(checkout.mode, "live");
-        assert.equal(checkout.url, LIVE_LINK);
-        assert.equal(checkout.showTestBanner, false);
-
         assert.throws(
             () =>
                 resolveCheckout({
                     STRIPE_CHECKOUT_ENABLED: "true",
                     STRIPE_CHECKOUT_MODE: "live",
-                    STRIPE_PAYMENT_LINK_URL: TEST_LINK,
+                    STRIPE_PAYMENT_LINK_DARK_BROWN_URL: TEST_LINK,
                 }),
             /test_/
         );
+        assert.equal(validatePaymentLinkUrl("http://buy.stripe.com/liveExample", "live").ok, false);
+        assert.equal(validatePaymentLinkUrl("https://checkout.stripe.com/c/pay/cs_test", "live").ok, false);
     });
 });
 
 describe("runtime flag JSON validation", () => {
-    it("accepts a valid test payload", () => {
+    it("accepts { enabled: true, mode: 'test' } and uses built-in test links", () => {
         const result = parseRuntimeFlag({
             enabled: true,
             mode: "test",
-            paymentLinkUrl: TEST_LINK,
         });
         assert.equal(result.ok, true);
-        assert.equal(result.url, TEST_LINK);
+        assert.equal(result.links.blue, PAYMENT_LINKS.test.blue);
+        assert.equal(result.links.dark_brown, PAYMENT_LINKS.test.dark_brown);
         assert.equal(result.showTestBanner, true);
+    });
+
+    it("accepts { enabled: true, mode: 'live' } and uses built-in live links", () => {
+        const result = parseRuntimeFlag({
+            enabled: true,
+            mode: "live",
+        });
+        assert.equal(result.ok, true);
+        assert.equal(result.links.blue, PAYMENT_LINKS.live.blue);
+        assert.equal(result.links.dark_brown, PAYMENT_LINKS.live.dark_brown);
+        assert.equal(result.showTestBanner, false);
+    });
+
+    it("accepts optional per-colour URL overrides in the JSON", () => {
+        const result = parseRuntimeFlag({
+            enabled: true,
+            mode: "test",
+            paymentLinks: {
+                blue: TEST_LINK,
+                dark_brown: "https://buy.stripe.com/test_launchleadBrownExample",
+            },
+        });
+        assert.equal(result.ok, true);
+        assert.equal(result.links.blue, TEST_LINK);
+        assert.equal(result.links.dark_brown, "https://buy.stripe.com/test_launchleadBrownExample");
     });
 
     it("accepts enabled false and restores Amazon", () => {
@@ -166,7 +257,7 @@ describe("runtime flag JSON validation", () => {
     it("rejects invalid runtime payloads", () => {
         assert.equal(parseRuntimeFlag(null).ok, false);
         assert.equal(parseRuntimeFlag([]).ok, false);
-        assert.equal(parseRuntimeFlag({ enabled: true }).ok, false);
+        assert.equal(parseRuntimeFlag({ enabled: true, mode: "sandbox" }).ok, false);
         assert.equal(
             parseRuntimeFlag({
                 enabled: true,
@@ -179,7 +270,7 @@ describe("runtime flag JSON validation", () => {
             parseRuntimeFlag({
                 enabled: true,
                 mode: "live",
-                paymentLinkUrl: TEST_LINK,
+                blueUrl: TEST_LINK,
             }).ok,
             false
         );
@@ -187,14 +278,11 @@ describe("runtime flag JSON validation", () => {
             parseRuntimeFlag({
                 enabled: true,
                 mode: "test",
-                paymentLinkUrl: "https://example.com/pay",
+                darkBrownUrl: "https://example.com/pay",
             }).ok,
             false
         );
-        assert.equal(
-            validatePaymentLinkUrl(LIVE_LINK, "live").ok,
-            true
-        );
+        assert.equal(validatePaymentLinkUrl(PAYMENT_LINKS.live.blue, "live").ok, true);
     });
 });
 
@@ -212,29 +300,25 @@ describe("Eleventy HTML output", () => {
         assert.equal(html.includes(FLAG_URL), false);
     });
 
-    it("emits the Stripe test URL and test-mode notice when enabled", () => {
+    it("emits the colour picker and built-in test Payment Links when enabled", () => {
         const result = runEleventy({
             STRIPE_CHECKOUT_ENABLED: "true",
             STRIPE_CHECKOUT_MODE: "test",
-            STRIPE_PAYMENT_LINK_URL: TEST_LINK,
         });
         assert.equal(result.status, 0, result.stderr || result.stdout);
         const html = readSiteHtml();
-        assert.equal(html.includes(TEST_LINK), true);
-        assert.equal(html.includes(AMAZON_UK_URL), false);
-        assert.match(html, /id="stripeTestBanner"/);
-        assert.match(html, /Test mode: Stripe checkout is using a test Payment Link/);
+        assertColourCheckout(html, "test");
         assert.equal(html.includes("fetch("), false);
         assert.match(html, /id="navAction"/);
+        assert.match(html, /<noscript>/);
+        assert.match(html, /Buy Blue/);
+        assert.match(html, /Buy Dark Brown/);
     });
 
-    it("fails the Eleventy build for unsafe test-mode URLs", () => {
-        const missing = runEleventy({ STRIPE_CHECKOUT_ENABLED: "true" });
-        assert.notEqual(missing.status, 0);
-
+    it("fails the Eleventy build for unsafe override URLs", () => {
         const nonStripe = runEleventy({
             STRIPE_CHECKOUT_ENABLED: "true",
-            STRIPE_PAYMENT_LINK_URL: "https://example.com/checkout",
+            STRIPE_PAYMENT_LINK_BLUE_URL: "https://example.com/checkout",
         });
         assert.notEqual(nonStripe.status, 0);
 
@@ -246,21 +330,17 @@ describe("Eleventy HTML output", () => {
         assert.notEqual(liveInTest.status, 0);
     });
 
-    it("emits a live Stripe URL without a test banner", () => {
+    it("emits live Payment Links without a test banner", () => {
         const result = runEleventy({
             STRIPE_CHECKOUT_ENABLED: "true",
             STRIPE_CHECKOUT_MODE: "live",
-            STRIPE_PAYMENT_LINK_URL: LIVE_LINK,
         });
         assert.equal(result.status, 0, result.stderr || result.stdout);
         const html = readSiteHtml();
-        assert.equal(html.includes(LIVE_LINK), true);
-        assert.equal(html.includes("buy.stripe.com/test_"), false);
-        assert.equal(html.includes("stripeTestBanner"), false);
-        assert.equal(html.includes(AMAZON_UK_URL), false);
+        assertColourCheckout(html, "live");
     });
 
-    it("fails the live build when given a test_ Payment Link", () => {
+    it("fails the live build when given a test_ Payment Link override", () => {
         const result = runEleventy({
             STRIPE_CHECKOUT_ENABLED: "true",
             STRIPE_CHECKOUT_MODE: "live",
@@ -278,11 +358,13 @@ describe("Eleventy HTML output", () => {
         assert.equal(withFlag.status, 0, withFlag.stderr || withFlag.stdout);
         const html = readSiteHtml();
         assert.match(html, /https:\/\/www\.amazon\.co\.uk\/dp\/B0B5S2DHV3\?th=1/);
-        assert.equal(html.includes("https://buy.stripe.com/"), false);
         assert.equal(html.includes(FLAG_URL), true);
         assert.equal(html.includes("cache: \"no-store\""), true);
         assert.match(html, /id="stripeTestBanner"/);
+        assert.match(html, /id="stripe-checkout"/);
         assert.match(html, /hidden/);
+        assert.equal((html.match(/data-checkout-link/g) || []).length >= 3, true);
+        assert.equal(html.includes("href=\"#stripe-checkout\""), false);
     });
 });
 
@@ -303,12 +385,10 @@ describe("production build", () => {
         const result = runBuildProd({
             STRIPE_CHECKOUT_ENABLED: "true",
             STRIPE_CHECKOUT_MODE: "test",
-            STRIPE_PAYMENT_LINK_URL: TEST_LINK,
         });
         assert.equal(result.status, 0, result.stderr || result.stdout);
         const html = readSiteHtml();
-        assert.equal(html.includes(TEST_LINK), true);
-        assert.match(html, /id="stripeTestBanner"/);
+        assertColourCheckout(html, "test");
         assert.equal(fs.existsSync(path.join(SITE, "css", "style.css")), true);
     });
 });
