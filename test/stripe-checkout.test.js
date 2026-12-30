@@ -602,6 +602,15 @@ describe("SEO, share assets, and checkout structured data", () => {
         assert.equal(JSON.stringify(product).includes("14.99"), false);
         assert.equal(JSON.stringify(product).includes("3.95"), false);
         assert.match(home, /rel="canonical" href="https:\/\/www\.launchlead\.uk\/"/);
+        assert.match(home, /<title>A dog lead that throws a tennis ball \| LaunchLead<\/title>/);
+        assert.match(home, /name="description" content="A dog lead that throws a tennis ball\. LaunchLead is a 1\.2 m long nylon lead for dogs up to 30kg\. Throws up to 50 meters and eases shoulder strain while you walk\."/);
+        assert.match(home, /property="og:title" content="A dog lead that throws a tennis ball \| LaunchLead"/);
+        assert.match(home, /property="og:description" content="A dog lead that throws a tennis ball\. LaunchLead is a 1\.2 m long nylon lead for dogs up to 30kg\. Throws up to 50 meters and eases shoulder strain while you walk\."/);
+        assert.match(home, /name="twitter:title" content="A dog lead that throws a tennis ball \| LaunchLead"/);
+        assert.match(home, /name="twitter:description" content="A dog lead that throws a tennis ball\. LaunchLead is a 1\.2 m long nylon lead for dogs up to 30kg\. Throws up to 50 meters and eases shoulder strain while you walk\."/);
+        assert.match(home, /<h1[^>]*>\s*A dog lead that throws a tennis ball\s*<\/h1>/);
+        assert.match(home, /checkout-offer__product-line">A dog lead that throws a tennis ball</);
+        assert.equal(product.description.startsWith("A dog lead that throws a tennis ball."), true);
         assert.match(home, /property="og:image" content="https:\/\/www\.launchlead\.uk\/img\/og-share\.jpg"/);
         assert.match(home, /name="twitter:card" content="summary_large_image"/);
         assert.match(home, /rel="manifest" href="\/site\.webmanifest"/);
